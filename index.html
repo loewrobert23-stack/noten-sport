@@ -132,6 +132,7 @@ input.pin{font-size:28px;letter-spacing:.5em;text-align:center;max-width:220px}
 .ok{background:color-mix(in srgb,var(--ok) 18%,transparent);border-radius:8px;padding:8px 12px;font-size:14px;margin:0 0 12px}
 textarea.f{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;margin:8px 0}
 .btn.sm2{min-height:34px;font-size:14px;padding:0 10px}
+#net{font-size:13px;font-weight:600;padding:4px 10px;border-radius:14px;background:#fde68a;color:#78350f;white-space:nowrap}
 .ios{background:color-mix(in srgb,var(--sky,#38bdf8) 16%,transparent);border-radius:8px;padding:10px 12px;font-size:15px;margin:0 0 14px}.ios ol{margin:6px 0 0;padding-left:20px}
 .hjbar{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.hjbar .tab{min-height:40px;padding:6px 12px;font-size:15px;border:1px solid var(--line);border-radius:20px}.hjbar .tab.on{border-color:currentColor}
 .sadd{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-bottom:12px}.sadd label{flex:1 1 180px}.sadd select{width:90px}
@@ -141,7 +142,7 @@ textarea.f{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-siz
 </style>
 </head>
 <body>
-<header class="top"><h1>Noten Sport</h1><nav id="crumbs" aria-label="Navigation"></nav><span id="who"></span><span id="sync">…</span></header>
+<header class="top"><h1>Noten Sport</h1><nav id="crumbs" aria-label="Navigation"></nav><span id="who"></span><span id="net" hidden>Ohne Internet – alles wird trotzdem gespeichert</span><span id="sync">…</span></header>
 <main id="main"><div class="sheet empty">Lade …</div></main>
 <script>
 {
@@ -472,6 +473,8 @@ window.addEventListener('storage',ev=>{if(P&&ev.key===LS+':p:'+P.id&&!dirty){con
 /* ---------- Start ---------- */
 (function start(){let ok=true;try{localStorage.setItem(LS+':test','1');localStorage.removeItem(LS+':test')}catch(_){ok=false}
   if(!ok){$('#main').innerHTML='<div class="sheet empty">Dieser Browser erlaubt hier kein Speichern. Bitte das Programm direkt in Safari, Edge oder Chrome öffnen, nicht im privaten Modus.</div>';setSync('Kein Speicher');return}
+  const netz=()=>{$('#net').hidden=navigator.onLine};netz();window.addEventListener('online',netz);window.addEventListener('offline',netz);
+  if('serviceWorker' in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker?.register('sw.js').catch(()=>{});
   LINK=linkDaten();loadProfiles();if(profiles.length===1)pickId=profiles[0].id;view=profiles.length===1?'pin':profiles.length?'profil':'setup';setSync('Nur auf diesem Gerät');render()})();
 }
 </script>
