@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Noten Sport">
+<meta name="theme-color" content="#4fb3e8">
+<title>Noten Sport</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f8fb,#0b1726);--sheet:light-dark(#ffffff,#112238);--ink:light-dark(#10223a,#e8f1f8);--mute:light-dark(#516379,#9fb3c8);--line:light-dark(#d6e2ec,#24384f);--sky:#4fb3e8;--skyd:light-dark(#2f8fc4,#4fb3e8);--org:#ff7a1a;--ok:light-dark(#1f8a4c,#5fd08f);--warn:light-dark(#b86a00,#ffb054);--bad:light-dark(#c4322a,#ff7b72);--chip:light-dark(#eef5fa,#18304a);
+--g1:light-dark(#d5f2de,#1d4a30);--g2:light-dark(#e6f5d4,#2c4a24);--g3:light-dark(#f2f2d0,#45451f);--g4:light-dark(#fbe6c8,#4d3a1c);--g5:light-dark(#fbd5c4,#552c1c);--g6:light-dark(#f6c3c0,#5c1f1c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;font-weight:600;letter-spacing:-.02em;margin:0}
+.top{background:var(--sky);color:#0b1726;padding:14px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+.top h1{font-size:26px;line-height:1.1}
+#crumbs{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:15px;flex:1 1 300px}
+#crumbs button{background:#ffffff99;border:0;border-radius:8px;padding:6px 10px;font:inherit;color:#0b1726;cursor:pointer;min-height:36px}
+#crumbs button:hover{background:#fff}
+#crumbs span{padding:6px 4px;font-weight:600}
+#sync{font-size:13px;background:#ffffffcc;color:#10223a;padding:5px 12px;border-radius:999px;white-space:nowrap}
+main{padding:20px max(4vw,16px) 56px;max-width:1440px;margin:0 auto}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--sheet);cursor:pointer;font-weight:500}
+.btn:hover{border-color:var(--skyd)}
+.btn.p{background:var(--skyd);color:#fff;border-color:var(--skyd)}
+.btn.a{background:var(--org);color:#1a0e00;border-color:var(--org)}
+.btn.d{color:var(--bad)}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+.sec{font-size:24px;margin:0 0 14px}
+.grp+.grp{margin-top:30px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr));gap:14px}
+.card{text-align:left;background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:16px 18px;cursor:pointer;display:flex;flex-direction:column;gap:2px;color:inherit}
+.card:hover{border-color:var(--skyd);box-shadow:0 4px 18px color-mix(in srgb,var(--skyd) 18%,transparent)}
+.fach{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--skyd)}
+.card b{font-family:Outfit,sans-serif;font-size:40px;line-height:1.05;font-weight:600}
+.card small,.hint{color:var(--mute);font-size:13px}
+.pill{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;background:var(--chip);margin:4px 4px 0 0;white-space:nowrap;align-self:flex-start}
+.pill.o{background:var(--org);color:#1a0e00}.pill.g{background:color-mix(in srgb,var(--ok) 22%,transparent)}
+.khead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin-bottom:14px}
+.khead h2{font-size:clamp(32px,4vw,44px);line-height:1.05}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow-x:auto}
+.tab{background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;cursor:pointer;font-weight:500;color:var(--mute);white-space:nowrap;min-height:44px}
+.tab.on{color:var(--ink);border-bottom-color:var(--skyd)}
+.sheet{background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,2vw,24px)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:13px;color:var(--mute);font-weight:500}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ov th.c{min-width:74px;max-width:120px;text-align:center;vertical-align:bottom;padding:6px 4px}
+.ov th.c button,.ov th.c div{background:none;border:0;padding:0;cursor:pointer;color:inherit;font-size:12px;line-height:1.25;text-align:center;width:100%}
+.ov th.c b{display:block;color:var(--ink);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ov th.c button:hover b{color:var(--skyd);text-decoration:underline}
+.ov .nm{position:sticky;left:0;background:var(--sheet);z-index:1;white-space:nowrap;min-width:170px}
+.ov td.c{text-align:center;padding:4px}
+.ov tfoot td{font-weight:600;border-bottom:0}
+.ov td.td{text-align:center;white-space:nowrap}.ov td.td small{display:block;font-size:12px;color:light-dark(#b45309,#fbbf24);font-weight:600;margin-top:2px}.ov tr.grenz td{background:color-mix(in srgb,#f59e0b 9%,transparent)}.ov tr.grenz td.nm{background:color-mix(in srgb,#f59e0b 9%,var(--sheet))}
+.gc{display:inline-block;min-width:40px;padding:3px 6px;border-radius:6px;font-family:Outfit,sans-serif;font-weight:600;font-size:17px}
+.g1{background:var(--g1)}.g2{background:var(--g2)}.g3{background:var(--g3)}.g4{background:var(--g4)}.g5{background:var(--g5)}.g6{background:var(--g6);color:var(--bad)}
+.gE{color:var(--mute);font-size:14px;font-family:Inter,sans-serif;font-weight:500}
+.sm{font-size:10px;font-weight:600;background:var(--chip);border-radius:4px;padding:0 4px;margin-left:2px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:10px}
+.it{text-align:left;background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;color:inherit}
+.it:hover{border-color:var(--skyd)}
+.it b{display:block;font-weight:600;font-size:17px}
+.it small{color:var(--mute);font-size:13px;display:block}
+.ehead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.ehead h2{font-size:clamp(26px,3vw,34px);line-height:1.1}
+details.set{background:var(--sheet);border:1px solid var(--line);border-radius:12px;margin-bottom:16px}
+details.set summary{padding:12px 16px;cursor:pointer;font-weight:500;list-style-position:inside}
+details.set summary span{color:var(--mute);font-weight:400}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:12px 16px;padding:4px 16px 16px}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}
+.f{min-height:44px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--skyd)}
+.erh{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+@media(min-width:1000px){.erh{grid-template-columns:minmax(0,1fr) 340px}.side{position:sticky;top:12px}}
+.tbl td.nm{white-space:normal;min-width:140px}
+.tbl td.nm small{color:var(--mute);margin-left:6px}
+.tbl input.wert{width:120px;font-size:18px;text-align:right;font-variant-numeric:tabular-nums}
+.tbl select.f{width:auto;min-width:72px}
+.nbox{display:inline-flex;align-items:center;justify-content:center;min-width:70px;height:44px;padding:0 8px;border-radius:8px;border:1px dashed var(--line);font-family:Outfit,sans-serif;font-size:24px;font-weight:600}
+.nbox.g1,.nbox.g2,.nbox.g3,.nbox.g4,.nbox.g5,.nbox.g6{border-style:solid;border-color:transparent}
+.nbox.gE{font-size:14px;font-family:Inter,sans-serif}
+input.nin{width:70px;text-align:center;font-family:Outfit,sans-serif;font-size:22px;font-weight:600}
+.info{display:block;font-size:12px;color:var(--mute);line-height:1.2;margin-top:2px}
+.side{display:flex;flex-direction:column;gap:14px}
+.spiegel{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;align-items:end;height:130px}
+.bar{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:3px}
+.bar i{display:block;width:100%;background:var(--skyd);border-radius:5px 5px 0 0;min-height:3px;transition:height .25s}
+.bar.n6 i{background:var(--bad)}
+.bar span{font-size:13px;font-weight:600}.bar em{font-style:normal;font-family:Outfit,sans-serif;font-size:18px}
+.kpis{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:10px;font-size:13px;color:var(--mute)}
+.kpis b{display:block;font-family:Outfit,sans-serif;font-size:26px;color:var(--ink);line-height:1.1}
+.side h3{font-size:16px;margin-bottom:6px}
+.side p{font-size:12px;color:var(--mute);margin:6px 0 0}
+.fz{font-size:13px;padding:2px 8px;border-radius:6px;display:inline-block}
+.fz.ok{background:color-mix(in srgb,var(--ok) 20%,transparent)}.fz.wa{background:color-mix(in srgb,var(--warn) 22%,transparent)}.fz.ba{background:color-mix(in srgb,var(--bad) 20%,transparent)}
+.empty{padding:36px 10px;text-align:center;color:var(--mute)}
+.warn{background:color-mix(in srgb,var(--org) 18%,transparent);border-radius:8px;padding:8px 12px;font-size:14px;margin-bottom:12px}
+.foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:18px}
+.sec span{font-family:Inter,sans-serif;font-size:14px;font-weight:400;color:var(--mute);letter-spacing:0;margin-left:6px}
+.heute .card{border-color:var(--skyd);background:color-mix(in srgb,var(--sky) 12%,var(--sheet))}
+.btn.big{min-height:52px;font-size:17px;padding:0 22px}
+.btn.on{background:color-mix(in srgb,var(--ok) 18%,var(--sheet));border-color:var(--ok)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chat{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:var(--mute);margin:-4px 0 12px}
+.code{font:inherit;font-size:14px;font-weight:600;background:var(--chip);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 10px;cursor:pointer;min-height:32px}
+.filter{display:flex;gap:4px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+.filter .tab{min-height:40px;padding:6px 12px;font-size:15px}
+.row{display:flex;gap:8px;align-items:center}
+.nbox sup{font-size:12px;margin-left:1px}
+.legend{margin:8px 0 0}
+[data-tip]{position:relative}
+[data-tip]:hover::after,[data-tip]:focus-visible::after,[data-tip].tipon::after{content:attr(data-tip);position:absolute;z-index:20;left:50%;top:calc(100% + 6px);transform:translateX(-50%);width:max-content;max-width:min(280px,80vw);background:#10223a;color:#fff;font:400 13px/1.4 Inter,system-ui,sans-serif;letter-spacing:0;text-transform:none;text-align:left;padding:7px 10px;border-radius:8px;box-shadow:0 4px 14px #0004;pointer-events:none;white-space:normal}
+.tools [data-tip]:hover::after,.tools [data-tip]:focus-visible::after,.tools [data-tip].tipon::after{left:auto;right:0;transform:none}
+.tbl select.st{min-width:58px}
+@media(hover:none){[data-tip]:hover::after{content:none}[data-tip].tipon::after{content:attr(data-tip)}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+@media(max-width:600px){.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{padding:12px 14px}.card b{font-size:32px}.tbl th:first-child,.tbl td:first-child{display:none}.tbl td.nm{min-width:92px}.tbl td.nm small{display:none}.erh .sheet{padding:10px 8px}main{padding:14px 10px 48px}th,td{padding:6px 4px}.tbl input.wert{width:78px}.nbox{min-width:54px}}
+.lock{max-width:440px;margin:6vh auto 0;display:flex;flex-direction:column;gap:14px}
+.lock h2{font-size:28px}
+.plist{display:flex;flex-direction:column;gap:8px}.plist .btn{text-align:left}
+.row.wrap{flex-wrap:wrap}
+input.pin{font-size:28px;letter-spacing:.5em;text-align:center;max-width:220px}
+.err{color:var(--bad);margin:0;min-height:1.2em;font-size:14px}
+.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);border-radius:8px;padding:8px 12px;font-size:14px;margin:0 0 12px}
+textarea.f{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;margin:8px 0}
+.btn.sm2{min-height:34px;font-size:14px;padding:0 10px}
+.ios{background:color-mix(in srgb,var(--sky,#38bdf8) 16%,transparent);border-radius:8px;padding:10px 12px;font-size:15px;margin:0 0 14px}.ios ol{margin:6px 0 0;padding-left:20px}
+.hjbar{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.hjbar .tab{min-height:40px;padding:6px 12px;font-size:15px;border:1px solid var(--line);border-radius:20px}.hjbar .tab.on{border-color:currentColor}
+.sadd{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-bottom:12px}.sadd label{flex:1 1 180px}.sadd select{width:90px}
+.warn.row{justify-content:space-between}
+#who{font-size:13px;font-weight:600;color:#0b1726}
+.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+</style>
+</head>
+<body>
+<header class="top"><h1>Noten Sport</h1><nav id="crumbs" aria-label="Navigation"></nav><span id="who"></span><span id="sync">…</span></header>
+<main id="main"><div class="sheet empty">Lade …</div></main>
+<script>
+{
+const D={
+seil:{n:'Seilspringen',u:'Durchschläge/min',hi:1,c:[2,3,4,5,6,7,8,9,10],tol:2,auto:1,
+w:[[82,93,102,115,125,128,134,135,140],[71,79,88,97,107,110,115,120,124],[49,58,70,78,82,85,91,96,102],[21,30,50,57,60,63,66,70,75],[9,9,23,27,30,33,36,40,48]],
+m:[[69,83,92,103,118,120,124,132,140],[50,66,78,84,94,101,104,112,122],[26,42,55,61,69,74,75,85,98],[11,20,30,37,42,47,50,56,65],[4,7,12,14,16,19,25,29,33]]},
+situps:{n:'Situps',u:'Ausführungen/min',hi:1,c:[2,3,4,5,6,7,8,9,10],tol:1,
+w:[[19,22,25,28,30,32,33,34,34],[13,15,17,20,23,25,26,27,28],[7,9,12,14,16,18,19,20,21],[4,5,6,7,9,11,12,13,14],[2,3,3,4,4,5,5,6,7]],
+m:[[24,27,30,32,34,36,38,39,41],[16,19,22,24,26,28,30,32,33],[9,11,14,16,18,20,22,26,27],[5,6,7,8,10,12,14,18,20],[2,3,3,4,4,5,6,10,13]]},
+burpee:{n:'Endurance-Test / Burpee',u:'Ausführungen',hi:1,c:[2,3,4,5,6,7,8,9,10],tol:1,dauer:1,
+w:[[22,23,23,24,24,25,25,26,26],[20,21,21,22,22,23,23,24,24],[16,17,17,18,18,19,19,20,20],[10,11,11,12,12,13,13,14,14],[2,3,4,5,6,7,7,8,8]],
+m:[[26,27,27,28,28,29,29,30,30],[22,23,23,24,24,25,25,27,27],[17,18,18,19,19,20,20,23,23],[11,12,12,13,13,14,14,16,16],[4,4,4,5,6,7,7,9,9]]},
+stuetz:{n:'Stützkrafttest (40 s)',u:'Anzahl',hi:1,c:[2,3,4,5,6,7,8,9,10],tol:1,
+w:[[14,15,16,18,20,21,22,22,23],[10,11,12,14,16,17,18,18,18],[8,9,10,11,12,13,14,14,14],[6,7,8,8,9,9,10,10,10],[3,4,4,5,5,5,6,6,6]],
+m:[[14,16,18,20,22,23,24,25,27],[10,12,14,15,17,18,19,21,22],[8,9,10,11,12,13,14,16,17],[6,7,8,8,9,9,10,11,12],[3,4,4,5,5,5,6,6,6]]},
+liege:{n:'Liegestützbeugen (30 s)',u:'Anzahl',hi:1,c:[3,4,5,6,7,8,9,10,11,12],tol:1,
+w:[[20,22,22,25,25,18,20,22,25,25],[15,17,17,18,18,13,14,16,17,17],[10,12,12,12,12,9,9,10,10,10],[7,7,7,7,7,5,5,5,5,5],[3,3,3,3,3,2,2,2,2,2]],
+m:[[22,24,26,28,30,25,30,30,35,35],[17,18,20,22,24,20,25,25,27,27],[12,13,15,17,18,15,18,18,20,20],[9,9,10,12,12,10,11,11,14,14],[5,5,5,6,6,5,6,6,7,7]]},
+sprint50:{n:'Sprint 50 m',u:'s',hi:0,d:1,c:[2,3,4,5,6,7,8,9,10],tol:.1,
+w:[[9.5,9.0,8.7,8.4,8.2,8.0,7.8,7.8,7.8],[10.1,9.5,9.2,8.9,8.6,8.4,8.3,8.3,8.3],[10.8,10.3,10.0,9.6,9.3,9.2,9.0,9.0,9.0],[12.0,11.3,10.8,10.5,10.2,10.0,9.9,9.9,9.9],[13.6,13.3,12.5,11.8,11.7,11.4,11.7,11.7,11.7]],
+m:[[9.1,8.7,8.4,8.1,7.8,7.5,7.2,6.9,6.8],[9.6,9.2,9.0,8.7,8.4,8.1,7.8,7.2,7.1],[10.5,10.1,9.7,9.4,9.2,8.8,8.5,8.0,7.8],[11.6,11.1,10.7,10.4,10.2,10.0,9.6,8.9,8.7],[13.6,13.3,12.8,12.1,12.2,11.8,11.6,11.2,10.9]]},
+sprint75:{n:'Sprint 75 m (Kl. 7/8) / 100 m (Kl. 9/10)',u:'s',hi:0,d:1,c:[7,8,9,10],tol:.1,
+w:[[11.6,11.5,15.4,15.4],[12.4,12.3,16.4,16.4],[13.6,13.5,18.1,18.1],[15.2,15.1,20.2,20.2],[18.0,18.0,24.5,24.5]],
+m:[[11.0,10.4,13.2,12.9],[11.8,11.1,14.0,13.6],[13.0,12.4,15.3,14.8],[14.5,14.2,17.5,16.8],[18.4,17.5,20.5,20.5]]},
+weit:{n:'Weitsprung aus der Zone',u:'m',hi:1,d:2,c:[2,3,4,5,6,7,8,9,10],tol:.05,
+w:[[2.75,3.05,3.20,3.40,3.65,3.70,3.80,3.80,3.80],[2.50,2.70,2.90,3.10,3.30,3.35,3.45,3.45,3.45],[2.20,2.40,2.60,2.70,2.90,2.95,3.00,3.00,3.00],[1.90,2.05,2.20,2.30,2.40,2.50,2.55,2.55,2.55],[1.40,1.50,1.70,1.80,1.90,1.90,2.00,2.00,2.00]],
+m:[[3.00,3.25,3.45,3.60,3.80,4.10,4.40,4.65,4.80],[2.70,2.95,3.15,3.30,3.40,3.70,4.00,4.20,4.40],[2.40,2.55,2.75,2.90,3.00,3.20,3.45,3.75,3.85],[2.00,2.15,2.35,2.45,2.55,2.70,2.90,3.15,3.35],[1.40,1.60,1.70,1.80,1.90,2.00,2.15,2.50,2.60]]},
+hoch:{n:'Hochsprung',u:'m',hi:1,d:2,c:[2,3,4,5,6,7,8,9,10],tol:.05,
+w:[[.85,.92,1.00,1.05,1.09,1.13,1.17,1.20,1.20],[.80,.87,.95,.98,1.02,1.07,1.10,1.14,1.14],[.70,.79,.81,.85,.90,.95,1.00,1.05,1.05],[.60,.67,.70,.74,.79,.84,.88,.90,.90],[.50,.52,.57,.60,.65,.70,.70,.80,.80]],
+m:[[.90,.98,1.04,1.09,1.15,1.20,1.31,1.40,1.45],[.85,.91,.96,1.03,1.08,1.15,1.23,1.32,1.38],[.72,.79,.85,.91,.96,1.00,1.09,1.18,1.25],[.60,.68,.71,.79,.84,.88,.97,1.08,1.08],[.45,.55,.58,.67,.70,.80,.80,.90,.90]]},
+schluss:{n:'Schlussweitsprung',u:'m',hi:1,d:2,c:[3,4,5,6,7,8,9,10,11,12],tol:.05,
+w:[[1.50,1.60,1.70,1.80,1.85,1.90,1.90,2.00,2.00,2.00],[1.30,1.40,1.50,1.60,1.65,1.70,1.70,1.80,1.80,1.80],[1.10,1.20,1.30,1.40,1.45,1.50,1.50,1.60,1.60,1.60],[.90,1.00,1.10,1.20,1.25,1.35,1.35,1.40,1.40,1.40],[.75,.80,.90,1.00,1.10,1.10,1.15,1.20,1.20,1.20]],
+m:[[1.60,1.70,1.80,1.90,2.00,2.10,2.20,2.30,2.40,2.40],[1.40,1.50,1.60,1.70,1.80,1.90,2.00,2.10,2.20,2.20],[1.25,1.35,1.45,1.55,1.65,1.70,1.80,1.90,2.00,2.00],[1.10,1.20,1.35,1.40,1.50,1.55,1.65,1.75,1.80,1.80],[.90,1.00,1.10,1.20,1.30,1.40,1.45,1.55,1.60,1.60]]},
+dreier:{n:'Dreierhopp',u:'m',hi:1,d:2,c:[3,4,5,6,7,8,9,10,11,12],tol:.05,
+w:[[4.30,4.70,5.10,5.50,5.70,5.80,5.90,6.00,6.10,6.10],[3.90,4.30,4.60,5.00,5.20,5.30,5.40,5.50,5.60,5.60],[3.40,3.80,4.10,4.50,4.70,4.70,4.80,4.90,5.00,5.00],[3.00,3.30,3.60,3.90,4.10,4.20,4.30,4.40,4.40,4.40],[2.60,2.80,3.10,3.40,3.60,3.70,3.80,3.90,3.90,3.90]],
+m:[[4.80,5.10,5.40,5.80,6.20,6.50,6.90,7.20,7.50,7.50],[4.20,4.50,4.80,5.20,5.50,5.80,6.20,6.50,6.80,6.80],[3.60,3.80,4.20,4.60,4.90,5.20,5.50,5.90,6.00,6.00],[3.10,3.30,3.70,4.00,4.30,4.60,4.90,5.30,5.60,5.60],[2.70,2.90,3.20,3.50,3.70,4.00,4.30,4.70,5.00,5.00]]},
+schlagball:{n:'Schlagballwurf',u:'m',hi:1,d:1,c:[2,3,4,5,6],tol:.5,
+w:[[16,19,23,25,28],[13,15,18,20,23],[10,12,14,15.5,17],[8,9,11,12,14],[5,6,8,8.5,10]],
+m:[[24,29,33,35,39],[20,24,28,29,33],[14,18,21,23,25],[10,13,15,16,19],[7,8.5,10,11,12]]},
+kugel:{n:'Kugelstoßen',u:'m',hi:1,d:2,c:[7,8,9,10],tol:.1,
+w:[[6.75,7.06,6.70,6.93],[5.92,6.30,5.93,6.09],[5.00,5.34,5.05,5.25],[4.20,4.45,4.30,4.47],[3.40,3.40,3.50,3.55]],
+m:[[8.90,9.00,9.80,9.70],[7.60,7.82,8.70,8.63],[6.30,6.51,7.40,7.40],[5.00,5.40,6.13,6.12],[3.70,4.22,4.85,4.90]]},
+ausdauer:{n:'Ausdauerlauf (180-m-Runde)',u:'min',hi:1,c:[5,7,9],tol:1,
+w:[[15,20,25],[12,17,20],[10,15,17],[8,10,13],[5,8,10]],m:[[15,20,25],[12,17,20],[10,15,17],[8,10,13],[5,8,10]]}
+};
+const ARTEN={'Sonstige':['LK','mdl. Leistung','Praktische Tätigkeit','Test','TÜ','Vortrag'],'Klassenarbeit/Klausur':['Klassenarbeit','Klausur']};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const deDate=s=>s?s.split('-').reverse().join('.'):'';
+const deShort=s=>s?s.slice(8,10)+'.'+s.slice(5,7)+'.':'';
+const fmt=(v,dd)=>v==null?'':Number(v).toFixed(dd||0).replace('.',',');
+const clone=o=>JSON.parse(JSON.stringify(o));
+const LS='notenSport',FORMAT=1;
+let profiles=[],P=null,view='profil',pickId=null,kursId=null,tab='uebersicht',cur=null,setOpen=false,nurOffen=false,timer=null,dirty=false,msg='',importText='',hiddenAt=0,hjSel='';
+/* ---------- Speicher (nur dieses Gerät) ---------- */
+function lsGet(k){try{return JSON.parse(localStorage.getItem(LS+':'+k)||'null')}catch(_){return null}}
+function lsSet(k,v){try{localStorage.setItem(LS+':'+k,JSON.stringify(v));return true}catch(err){setSync('Speichern fehlgeschlagen!');return false}}
+function loadProfiles(){profiles=lsGet('profile')||[]}
+function saveProfiles(){lsSet('profile',profiles)}
+function saveP(){if(!P)return;clearTimeout(timer);dirty=false;if(lsSet('p:'+P.id,P))setSync('Gespeichert')}
+function saveSoon(){dirty=true;setSync('Speichere …');clearTimeout(timer);timer=setTimeout(saveP,300)}
+function setSync(t){const el=$('#sync');if(el)el.textContent=t}
+async function persist(){try{if(navigator.storage?.persist&&!(await navigator.storage.persisted()))await navigator.storage.persist()}catch(_){}}
+async function hashPin(pid,pin){const s='notenSport|'+pid+'|'+pin;try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(_){let h=5381;for(const c of s)h=(h*33+c.charCodeAt(0))>>>0;return 'x'+h.toString(16)}}
+/* ---------- Klassen & Noten ---------- */
+const kurse=()=>P?.kurse||[];
+const kursById=id=>kurse().find(k=>k.id===id);
+const kursOf=e=>kursById(e?.kursId);
+const stufe=k=>parseInt(String(k?.klasse||'').split('/')[0])||0;
+const keyOf=s=>s[0];
+const gOf=s=>s[1];
+function colIdx(d,st){let i=0;d.c.forEach((c,j)=>{if(c<=st)i=j});return i}
+function thr(e,g,st){const d=D[e.disziplin];if(!d||!d[g])return null;let t=d[g].map(r=>r[colIdx(d,st)]);if(d.dauer&&Number(e.dauer||40)===40)t=t.map(x=>Math.ceil(x*2/3-1e-9));return t}
+function parseV(s,e){s=String(s||'').trim().replace(',','.');if(!s)return null;if(e.disziplin==='ausdauer'&&s.includes(':')){const[a,b]=s.split(':');return Number(a)+Number(b||0)/60}const v=Number(s);return isNaN(v)?NaN:v}
+const isManual=e=>!D[e.disziplin];
+function grade(e,s,row){
+  const st=String(row.status||'').toUpperCase();
+  if(st==='E')return{note:null,t:'E',info:'entschuldigt'};
+  if(st==='U'||st==='V')return{note:6,t:'6',info:st==='V'?'verweigert':'unentschuldigt'};
+  const k=kursOf(e);
+  if(isManual(e)){const m=String(row.manuell||'').trim().match(/^([1-6])\s*([+-]?)$/);return m?{note:+m[1],t:m[1]+m[2]}:{note:null,t:String(row.manuell||'').trim()?'?':''}}
+  const raw=String(row.roh||'').trim();if(!raw)return{note:null,t:''};
+  if(raw==='0')return{note:6,t:'6',info:'verweigert'};
+  const v=parseV(raw,e);if(v==null||isNaN(v))return{note:null,t:'?',info:'Wert nicht lesbar'};
+  const g=gOf(s);if(g!=='w'&&g!=='m')return{note:null,t:'?',info:'Geschlecht fehlt'};
+  const d=D[e.disziplin],T=thr(e,g,stufe(k));const hi=d.hi;const ok=(x,t)=>hi?x>=t-1e-9:x<=t+1e-9;
+  let n=5,tend='-',info='';const i=T.findIndex(t=>ok(v,t));
+  if(i>=0){n=i+1;tend='';if(n>1){const L=T[n-1],U=T[n-2];const f=hi?(v-L)/(U-L):(L-v)/(L-U);tend=f>=2/3-1e-9?'+':f<1/3-1e-9?'-':''}
+    const gn=d.auto||e.gnade;const tol=d.auto?d.tol:Number(String(e.toleranz??d.tol).replace(',','.'));
+    if(gn&&n>1){const U=T[n-2];const gap=hi?U-v:v-U;if(gap<=tol+1e-9){n--;tend=n===1?'':'-';info='Gnadenregel'}}}
+  else info='unter Grenzwert 5';
+  if(n===1)tend='';return{note:n,t:n+tend,info};
+}
+function compute(e){const k=kursOf(e);const out={};const sp=[0,0,0,0,0,0];let sum=0,cnt=0;(k?.s||[]).forEach(s=>{const key=keyOf(s);const r=e.werte?.[key]||{};const g=grade(e,s,r);out[key]={note:g.note,text:g.t,roh:r.roh||'',status:r.status||'',info:g.info||''};if(g.note){sp[g.note-1]++;sum+=NV(g.t)??g.note;cnt++}});return{noten:out,spiegel:sp,schnitt:cnt?Math.round(sum/cnt*100)/100:null,anzahl:cnt}}
+const gcls=t=>{t=String(t||'');if(t==='E')return 'gE';const n=parseInt(t);return n>=1&&n<=6?'g'+n:''};
+const NV=t=>{const m=String(t||'').match(/^([1-6])([+-]?)$/);return m?+m[1]+(m[2]==='-'?1/3:m[2]==='+'?-1/3:0):null};
+function tendenz(a){if(a==null)return '';const r=Math.round(a*3)/3,n=Math.min(6,Math.max(1,Math.round(r))),d=r-n;return n+(d<-0.1?'+':d>0.1?'-':'')}
+function grenzfall(a){if(a==null||a<1||a>=6)return '';const f=a-Math.floor(a);return f>=0.4-1e-9&&f<=0.6+1e-9?Math.floor(a)+' oder '+(Math.floor(a)+1):''}
+function schuelerSchnitt(cols,key){let sum=0,n=0;cols.forEach(c=>{const v=NV(c.get(key));if(v!=null){sum+=v;n++}});return{n,avg:n?sum/n:null}}
+function hjOf(d){if(!d)return '';const y=+d.slice(0,4),m=+d.slice(5,7);return (m>=8?y:y-1)+'-'+(m>=8||m===1?1:2)}
+const sjKurz=sj=>String(sj).slice(2)+'/'+String(+sj+1).slice(2);
+const hjName=h=>{const[sj,n]=h.split('-');return n==='0'?'Schuljahr '+sjKurz(sj):n+'. Halbjahr '+sjKurz(sj)};
+const inHj=(e,sel)=>sel.endsWith('-0')?hjOf(e.datum).startsWith(sel.slice(0,-1)):hjOf(e.datum)===sel;
+const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+const STANDALONE=!!(navigator.standalone||window.matchMedia?.('(display-mode: standalone)').matches);
+function linkDaten(){const m=location.hash.match(/^#klassen=([A-Za-z0-9_-]+)/);if(!m)return null;
+  try{const b=atob(m[1].replace(/-/g,'+').replace(/_/g,'/'));const t=new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0)));const r=parseListe(t);if(!r.klassen.length)return null;
+    const nm=(t.match(/^Lehrer:\s*([^(\n]+)/m)||[])[1];let h=5381;for(const c of m[1])h=(h*33+c.charCodeAt(0))>>>0;return{name:nm?nm.trim():'',klassen:r.klassen,id:h.toString(36)}}catch(_){return null}}
+let LINK=null;
+function linkUebernehmen(){if(!LINK||!P)return;P.links=P.links||[];if(P.links.includes(LINK.id))return;uebernehmen(LINK.klassen);P.links.push(LINK.id);saveP();
+  msg=(LINK.klassen.length===1?'Deine Klasse ':'Deine Klassen ')+LINK.klassen.map(k=>k.klasse).join(', ')+(LINK.klassen.length===1?' ist':' sind')+' eingerichtet.'}
+const erhOf=id=>Object.values(P?.erh||{}).filter(e=>e.kursId===id).sort((a,b)=>(a.datum||'').localeCompare(b.datum||'')||(a.geaendert||0)-(b.geaendert||0));
+function opt(v,l,sel){return '<option value="'+esc(v)+'"'+(String(v)===String(sel)?' selected':'')+'>'+esc(l)+'</option>'}
+const TAGE=['So','Mo','Di','Mi','Do','Fr','Sa'],TAGLANG={Mo:'Montag',Di:'Dienstag',Mi:'Mittwoch',Do:'Donnerstag',Fr:'Freitag'};
+function zeitText(k){const z=k.zeiten;if(!z||!z.length)return '';const by={};z.forEach(([t,s])=>{(by[t]=by[t]||[]).push(s)});
+  return Object.entries(by).map(([t,ss])=>{ss.sort((a,b)=>a-b);return t+' '+(ss.length>1&&ss[ss.length-1]-ss[0]===ss.length-1?ss[0]+'.–'+ss[ss.length-1]+'.':ss.join('., ')+'.')}).join(' · ')+' Std.'}
+/* ---------- Klassenliste einlesen ---------- */
+function parseListe(txt){const out=[],warn=[];let k=null;
+  String(txt||'').split(/\r?\n/).forEach(raw=>{const l=raw.trim();if(!l)return;
+    let m=l.match(/^Klasse\s+(\d{1,2}\s*\/\s*[0-9A-Za-z]+)(.*)$/i);
+    if(m){k={klasse:m[1].replace(/\s/g,''),zeiten:[],s:[]};const re=/\b(Mo|Di|Mi|Do|Fr)\.?\s+(\d{1,2})\.?(?:\s*[-–]\s*(\d{1,2})\.?)?/g;let z;while((z=re.exec(m[2]))){const a=+z[2],b=z[3]?+z[3]:a;for(let h=a;h<=b&&h<=12;h++)k.zeiten.push([z[1],h])}out.push(k);return}
+    m=l.match(/^(?:\d+\s*[.)]?\s+)?(.+?)[\s,;|]+(m|w|männlich|weiblich)\.?$/i);
+    if(m&&k){k.s.push([m[1].trim(),m[2][0].toLowerCase()]);return}
+    if(k)warn.push('Nicht erkannt: „'+l+'“')});
+  out.forEach(k=>{const seen={};k.s.forEach(s=>{seen[s[0]]=(seen[s[0]]||0)+1});Object.entries(seen).filter(([,n])=>n>1).forEach(([n])=>warn.push(k.klasse+': „'+n+'“ kommt doppelt vor. Bitte den Anfangsbuchstaben des Nachnamens ergänzen, z. B. „'+n+' S.“'));if(!k.s.length)warn.push(k.klasse+': keine Schüler erkannt')});
+  return{klassen:out.filter(k=>k.s.length),warn}}
+function uebernehmen(klassen){klassen.forEach(n=>{const old=P.kurse.find(k=>k.klasse===n.klasse);if(old){old.s=n.s;if(n.zeiten.length)old.zeiten=n.zeiten}else P.kurse.push({id:'k'+n.klasse.replace('/','-')+'-'+Date.now().toString(36),klasse:n.klasse,zeiten:n.zeiten,s:n.s})});
+  P.kurse.sort((a,b)=>a.klasse.localeCompare(b.klasse,'de',{numeric:true}));saveP()}
+/* ---------- Sichern / Wiederherstellen ---------- */
+function sicherungsDaten(){return{app:'notenSport',format:FORMAT,exportiert:new Date().toISOString(),profil:{name:P.name,pin:P.pin,salt:P.pinSalt||P.id,kurse:P.kurse,erh:P.erh}}}
+function sicherungsSeite(){const d=sicherungsDaten(),json=JSON.stringify(d).replace(/</g,'\\u003c');const st=new Date(d.exportiert).toLocaleString('de-DE',{dateStyle:'long',timeStyle:'short'});
+  let b='<h1>Noten Sport – '+esc(P.name)+'</h1><p class="m">Sicherung vom '+esc(st)+'. Diese Datei kann man in jedem Browser ansehen und drucken. Zum Wiederherstellen im Programm „Noten Sport“ auf „Sicherung einlesen“ tippen und diese Datei wählen.</p>';
+  kurse().forEach(k=>{const alle=erhOf(k.id);b+='<h2>Sport '+esc(k.klasse)+'</h2>';if(!alle.length){b+='<p class="m">Noch keine Erhebung.</p>';return}
+   [...new Set(alle.map(e=>hjOf(e.datum)))].sort().reverse().forEach(hj=>{const es=alle.filter(e=>hjOf(e.datum)===hj);b+='<h3>'+esc(hjName(hj))+'</h3>';
+    const cols=es.map(e=>{const c=compute(e);return{e,c,get:key=>c.noten[key]?.text||''}});
+    b+='<table><thead><tr><th>Nr.</th><th>Name</th>'+cols.map(c=>'<th>'+esc(c.e.thema||c.e.notenart)+'<small>'+esc(deShort(c.e.datum))+' · '+esc(c.e.notenart)+'</small></th>').join('')+'<th>Ø</th><th>Tendenz</th></tr></thead><tbody>';
+    k.s.forEach((s,i)=>{const key=keyOf(s),{n,avg}=schuelerSchnitt(cols,key),gf=grenzfall(avg);b+='<tr'+(gf?' class="g"':'')+'><td>'+(i+1)+'</td><td class="n">'+esc(key)+'</td>'+cols.map(c=>{const x=c.c.noten[key]||{};return '<td><b>'+esc(x.text||'')+'</b>'+(x.roh?'<small>'+esc(x.roh)+'</small>':'')+'</td>'}).join('')+'<td>'+(n?fmt(avg,2):'–')+'</td><td><b>'+esc(tendenz(avg))+'</b>'+(gf?'<small>'+esc(gf)+'?</small>':'')+'</td></tr>'});
+    b+='</tbody></table>'})});
+  return '<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Noten Sport – '+esc(P.name)+' – '+esc(today())+'</title><style>body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;margin:24px;color:#10223a;background:#fff}h1{font-size:26px;margin:0 0 4px}h2{font-size:19px;margin:28px 0 8px}h3{font-size:15px;margin:14px 0 6px;color:#516379}.m{color:#516379;max-width:70ch}table{border-collapse:collapse;font-size:14px}th,td{border:1px solid #d6e2ec;padding:4px 8px;text-align:center;vertical-align:top}th{background:#eef4f9;font-weight:600}td.n{text-align:left;white-space:nowrap}small{display:block;font-size:11px;color:#516379;font-weight:400}tr.g td{background:#fef3c7}@media print{body{margin:0}h2{break-before:auto}table{break-inside:auto}}</style>'
+    +'<script type="application/json" id="notenSport-daten">'+json+'<\/script></head><body>'+b+'</body></html>'}
+function leseSicherung(txt){txt=String(txt||'').trim();if(txt[0]==='{')return JSON.parse(txt);const m=txt.match(/<script[^>]*id="notenSport-daten"[^>]*>([\s\S]*?)<\/script>/);if(!m)throw 0;return JSON.parse(m[1])}
+async function sichern(btn){if(cur&&dirty)saveP();const data=sicherungsSeite();const name='Noten-Sport-'+P.name.replace(/[^\wäöüÄÖÜß-]+/g,'_')+'-'+today()+'.html';
+  const file=new File([data],name,{type:'text/html'});let ok=false;
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})&&/iPad|iPhone|Macintosh/.test(navigator.userAgent)&&'ontouchend' in document){await navigator.share({files:[file],title:name});ok=true}}catch(err){if(err?.name==='AbortError'){return}}
+  if(!ok){const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);ok=true}
+  if(ok){P.sicher=Date.now();saveP();msg='Sicherung erstellt: '+name;render()}}
+function wiederherstellen(){const inp=document.createElement('input');inp.type='file';inp.accept='.html,.htm,.json,text/html,application/json';inp.onchange=async()=>{const f=inp.files?.[0];if(!f)return;
+  try{const d=leseSicherung(await f.text());if(d.app!=='notenSport'||!d.profil?.name)throw 0;const pr=d.profil;
+    const ex=profiles.find(p=>p.name===pr.name);if(ex&&!confirm('Für „'+pr.name+'“ gibt es auf diesem Gerät schon Daten. Durch die Sicherung vom '+new Date(d.exportiert).toLocaleDateString('de-DE')+' ersetzen?'))return;
+    const id=ex?ex.id:'p'+Date.now().toString(36);
+    const np={id,name:pr.name,pin:pr.pin,pinSalt:pr.salt,kurse:pr.kurse||[],erh:pr.erh||{},sicher:Date.parse(d.exportiert)||Date.now()};
+    lsSet('p:'+id,np);if(!ex){profiles.push({id,name:pr.name});saveProfiles()}
+    P=null;cur=null;pickId=id;view='pin';msg='Sicherung eingelesen. Bitte mit der PIN aus der Sicherung anmelden.';render()}
+  catch(_){alert('Diese Datei ist keine Sicherung aus diesem Programm.')}};inp.click()}
+/* ---------- Ansichten ---------- */
+function crumbs(){if(!P||['profil','pin','setup'].includes(view))return '';const k=view==='erh'?kursOf(cur):kursById(kursId);let h='<button type="button" data-nav="start">Meine Klassen</button>';
+  if(view==='import')h+='<span>›</span><span>Klassenlisten</span>';
+  if((view==='klasse'||view==='erh')&&k)h+='<span>›</span>'+(view==='erh'?'<button type="button" data-nav="klasse">Sport '+esc(k.klasse)+'</button>':'<span>Sport '+esc(k.klasse)+'</span>');
+  if(view==='erh'&&cur)h+='<span>›</span><span>'+esc(cur.thema||cur.notenart||'Erhebung')+'</span>';return h}
+function rProfil(){let h='<div class="lock sheet"><h2>Wer bist du?</h2>';
+  h+=profiles.length?'<div class="plist">'+profiles.map(p=>'<button type="button" class="btn big" data-profil="'+esc(p.id)+'">'+esc(p.name)+'</button>').join('')+'</div>':'<p class="hint">Auf diesem Gerät ist noch niemand eingerichtet.</p>';
+  h+='<div class="row wrap"><button type="button" class="btn p" id="bSetup">Neu einrichten</button><button type="button" class="btn" id="bRestore" data-tip="Eine Sicherungsdatei einlesen, z. B. auf einem neuen Gerät.">Sicherung einlesen</button></div>';
+  return h+'<p class="hint">Alle Noten bleiben nur auf diesem Gerät gespeichert.</p></div>'}
+function rPin(){const p=profiles.find(x=>x.id===pickId);if(!p){view='profil';return rProfil()}
+  return '<div class="lock sheet"><h2>'+esc(p.name)+'</h2>'+(msg?'<p class="ok">'+esc(msg)+'</p>':'')+'<label>PIN<input class="f pin" id="fPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="PIN"></label><p class="err" id="pinErr" role="alert"></p>'
+    +'<div class="row wrap"><button type="button" class="btn" data-nav="profil">Anderer Name</button><button type="button" class="btn d" id="bVergessen">PIN vergessen?</button></div><div id="vergessen"></div></div>'}
+function iosTipp(){return IOS&&!STANDALONE?'<div class="ios"><b>Wichtig auf dem iPad: zuerst auf den Home-Bildschirm legen.</b><ol><li>Oben auf das Teilen-Symbol tippen (Quadrat mit Pfeil nach oben).</li><li>„Zum Home-Bildschirm“ wählen, dann „Hinzufügen“.</li><li>Safari schließen und das neue Symbol „Noten Sport“ öffnen. Erst dort einrichten.</li></ol>Noten, die hier in Safari eingetragen werden, sieht die App auf dem Home-Bildschirm nicht.</div>':''}
+function rSetup(){return '<div class="lock sheet"><h2>'+(LINK?'Willkommen':'Neu einrichten')+'</h2>'+iosTipp()+(LINK?'<p class="ok">Deine Klassen '+esc(LINK.klassen.map(k=>k.klasse).join(', '))+' sind schon dabei. Du musst nur noch eine eigene PIN festlegen.</p>':'')+'<label>Name, wie er angezeigt werden soll<input class="f" id="fName" placeholder="z. B. Hr. Muster" autocomplete="off" value="'+esc(LINK?.name||'')+'"></label>'
+  +'<label>Eigene PIN (4 Ziffern)<input class="f pin" id="fPin1" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"></label><label>PIN wiederholen<input class="f pin" id="fPin2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"></label>'
+  +'<p class="err" id="setErr" role="alert"></p><div class="row wrap"><button type="button" class="btn p big" id="bAnlegen">Weiter</button>'+(profiles.length?'<button type="button" class="btn" data-nav="profil">Abbrechen</button>':'<button type="button" class="btn" id="bRestore" data-tip="Schon einmal eingerichtet? Dann hier die Sicherungsdatei einlesen.">Sicherung einlesen</button>')+'</div>'
+  +'<p class="hint">Die PIN schützt vor neugierigen Blicken, wenn das Gerät offen liegt. Sie lässt sich nicht wiederherstellen, deshalb regelmäßig sichern.</p></div>'}
+function rImport(){const r=parseListe(importText);let h='<h2 class="sec">Klassenlisten</h2>';
+  if(kurse().length)h+='<div class="sheet"><h3>Eingerichtet</h3><table><tbody>'+kurse().map(k=>'<tr><td><b>Sport '+esc(k.klasse)+'</b></td><td class="hint">'+k.s.length+' Schüler · '+esc(zeitText(k)||'keine Zeiten')+'</td><td class="num"><button type="button" class="btn d sm2" data-delkurs="'+esc(k.id)+'">Entfernen</button></td></tr>').join('')+'</tbody></table></div>';
+  h+='<div class="sheet" style="margin-top:16px"><h3>Liste einfügen</h3><p class="hint">Den Text mit der Klassenliste hier hineinkopieren. Eine Klasse beginnt mit „Klasse 5/2“, danach eine Zeile pro Schüler mit Vorname und m oder w. Gibt es die Klasse schon, wird ihre Liste ersetzt, die Noten bleiben.</p>';
+  h+='<textarea class="f" id="fListe" rows="10" placeholder="Klasse 5/2 | Sport Mi 5.-6. Std.&#10;1 Anna w&#10;2 Ben m">'+esc(importText)+'</textarea>';
+  h+='<div id="vorschau">'+vorschau(r)+'</div></div>';return h}
+function vorschau(r){let h='';if(r.klassen.length)h+='<p>'+r.klassen.map(k=>{const m=k.s.filter(s=>s[1]==='m').length;return '<span class="pill g">'+esc(k.klasse)+': '+k.s.length+' Schüler ('+m+' m / '+(k.s.length-m)+' w)'+(k.zeiten.length?' · '+esc(zeitText(k)):'')+'</span>'}).join(' ')+'</p>';
+  if(r.warn.length)h+='<div class="warn">'+r.warn.map(esc).join('<br>')+'</div>';
+  if(r.klassen.length)h+='<button type="button" class="btn p big" id="bImport">'+(r.klassen.length===1?'Klasse übernehmen':r.klassen.length+' Klassen übernehmen')+'</button>';return h}
+function card(k,extra){const es=erhOf(k.id);return '<button type="button" class="card" data-kurs="'+esc(k.id)+'"><span class="fach">Sport</span><b>'+esc(k.klasse)+'</b><small>'+esc(extra||zeitText(k))+'</small><small>'+k.s.length+' Schüler · '+es.length+(es.length===1?' Erhebung':' Erhebungen')+'</small></button>'}
+function sicherHinweis(){const n=Object.values(P.erh||{}).filter(e=>Object.keys(e.werte||{}).length).length;if(!n)return '';const t=P.sicher||0,tage=Math.floor((Date.now()-t)/864e5);
+  const neuer=Object.values(P.erh).some(e=>(e.geaendert||0)>t);if(t&&!neuer)return '';
+  return '<div class="warn row wrap"><span>'+(t?'Neue Noten seit der letzten Sicherung'+(tage>0?' (vor '+tage+(tage===1?' Tag':' Tagen')+')':'')+'.':'Noch keine Sicherung.')+' Die Noten liegen nur auf diesem Gerät.</span><button type="button" class="btn a" id="bSichern">Jetzt sichern</button></div>'}
+function rStart(){const ks=kurse();if(!ks.length)return '<div class="sheet empty"><p>Noch keine Klassen eingerichtet.</p><button type="button" class="btn p big" data-nav="import">Klassenliste einfügen</button></div>';
+  const tag=TAGE[new Date().getDay()];const heute=ks.map(k=>({k,s:(k.zeiten||[]).filter(z=>z[0]===tag).map(z=>z[1])})).filter(x=>x.s.length).sort((a,b)=>Math.min(...a.s)-Math.min(...b.s));
+  let h=(msg?'<p class="ok">'+esc(msg)+'</p>':'')+sicherHinweis();
+  if(heute.length)h+='<section class="grp heute"><h2 class="sec">Heute <span>'+esc(TAGLANG[tag]||'')+'</span></h2><div class="cards">'+heute.map(x=>card(x.k,x.s.sort((a,b)=>a-b).join('./')+'. Stunde')).join('')+'</div></section>';
+  h+='<section class="grp"><h2 class="sec">Sport <span>'+ks.length+(ks.length===1?' Klasse':' Klassen')+'</span></h2><div class="cards">'+ks.map(k=>card(k)).join('')+'</div></section>';
+  h+='<div class="foot"><div class="row wrap"><button type="button" class="btn" id="bSichern2" data-tip="Speichert alle Noten als Datei, die man ansehen und drucken kann, z. B. im Nextcloud-Ordner.">Sichern</button><button type="button" class="btn" id="bRestore">Sicherung einlesen</button><button type="button" class="btn" data-nav="import">Klassenlisten</button></div><button type="button" class="btn" id="bAbmelden">Abmelden</button></div>';
+  if(P.sicher)h+='<p class="hint">Letzte Sicherung: '+esc(new Date(P.sicher).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'}))+'</p>';
+  return h}
+function rKlasse(){const k=kursById(kursId);if(!k)return '<div class="sheet empty">Klasse nicht gefunden.</div>';const es=erhOf(k.id);
+  let h='<div class="khead"><div><span class="fach">Sport</span><h2>'+esc(k.klasse)+'</h2><small class="hint">'+esc(zeitText(k))+'</small></div><div class="row wrap"><button class="btn big" type="button" id="bSchueler">+ Schüler</button><button class="btn p big" type="button" id="bNew">+ Neue Erhebung</button></div></div>';
+  h+='<div class="tabs" role="tablist">'+[['uebersicht','Notenübersicht'],['erhebungen','Erhebungen ('+es.length+')'],['schueler','Schüler ('+k.s.length+')']].map(([t,l])=>'<button type="button" role="tab" aria-selected="'+(tab===t)+'" class="tab'+(tab===t?' on':'')+'" data-tab="'+t+'">'+esc(l)+'</button>').join('')+'</div>';
+  if(tab==='schueler'){h+=(msg?'<p class="ok">'+esc(msg)+'</p>':'')+'<div class="sheet"><div class="sadd"><label>Neuer Schüler (Vorname)<input class="f" id="fSName" autocomplete="off" placeholder="z. B. Lena"></label><label>m/w<select class="f" id="fSG"><option value="">–</option><option value="m">m</option><option value="w">w</option></select></label><button type="button" class="btn p big" id="bSAdd">+ Hinzufügen</button></div><p class="err" id="sErr" role="alert"></p>';
+    h+='<table><tbody>'+k.s.map((s,i)=>'<tr><td class="num">'+(i+1)+'</td><td class="nm">'+esc(s[0])+' <small class="hint">'+esc(gOf(s))+'</small></td><td class="num"><button type="button" class="btn d sm2" data-delsch="'+i+'">Entfernen</button></td></tr>').join('')+'</tbody></table><p class="hint">Neue Schüler kommen ans Ende der Liste. Beim Entfernen bleiben schon vergebene Noten in der Sicherung erhalten, sie werden nur nicht mehr angezeigt.</p></div>';return h}
+  if(!es.length)return h+'<div class="sheet empty">Noch keine Erhebung. Mit „+ Neue Erhebung“ geht es los.</div>';
+  if(tab==='erhebungen')return h+'<div class="list">'+[...es].reverse().map(e=>{const c=compute(e),f=k.s.filter(s=>isOpen(e,s)).length;return '<button type="button" class="it" data-erh="'+esc(e.id)+'"><b>'+esc(e.thema||e.notenart)+'</b><small>'+esc(deDate(e.datum))+' · '+esc(e.notenart)+' · '+c.anzahl+' Noten'+(c.schnitt?' · Ø '+esc(fmt(c.schnitt,2)):'')+'</small>'+(f>0?'<span class="pill">'+f+' ohne Eintrag</span>':'')+'</button>'}).join('')+'</div>';
+  const akt=hjOf(today()),sel=hjSel||akt,keys=[...new Set(es.map(e=>hjOf(e.datum)).concat(akt))].filter(Boolean),sjs=[...new Set(keys.map(x=>x.split('-')[0]))].sort().reverse();
+  const opts=[];sjs.forEach(sj=>{[1,2].forEach(n=>{const x=sj+'-'+n;if(keys.includes(x))opts.push(x)});opts.push(sj+'-0')});
+  h+='<div class="hjbar" role="group" aria-label="Zeitraum">'+opts.map(x=>'<button type="button" class="tab'+(x===sel?' on':'')+'" data-hj="'+x+'">'+esc(hjName(x))+'</button>').join('')+'</div>';
+  const esH=es.filter(e=>inHj(e,sel));if(!esH.length)return h+'<div class="sheet empty">Im '+esc(hjName(sel))+' noch keine Erhebung.</div>';
+  const cols=esH.map(e=>{const c=compute(e);return{id:e.id,datum:e.datum,titel:e.thema||e.notenart,art:e.notenart,get:key=>c.noten[key]?.text||''}});
+  h+='<div class="sheet scroll"><table class="ov"><thead><tr><th class="nm">Name</th>'+cols.map(c=>'<th class="c"><button type="button" data-erh="'+esc(c.id)+'" data-tip="'+esc(c.titel+' · '+c.art+' · öffnen')+'"><b>'+esc(c.titel)+'</b>'+esc(deShort(c.datum))+'</button></th>').join('')+'<th class="num">Noten</th><th class="num" data-tip="Durchschnitt aller Noten mit Tendenz: 3+ zählt 2,67, 3− zählt 3,33. Ohne Gewichtung.">Ø</th><th class="num" data-tip="Ø auf die nächste Drittelnote gerundet. Gelb markiert: Ø liegt zwischen x,40 und x,60, hier entscheidet das pädagogische Ermessen.">Tendenz</th></tr></thead><tbody>';
+  const colSum=cols.map(()=>[0,0]);
+  k.s.forEach(s=>{const key=keyOf(s);const{n,avg}=schuelerSchnitt(cols,key);const td=tendenz(avg),gf=grenzfall(avg);h+='<tr'+(gf?' class="grenz"':'')+'><td class="nm">'+esc(key)+'</td>'+cols.map((c,j)=>{const t=c.get(key);const v=NV(t);if(v!=null){colSum[j][0]+=v;colSum[j][1]++}return '<td class="c">'+(t?'<span class="gc '+gcls(t)+'">'+esc(t)+'</span>':'')+'</td>'}).join('')+'<td class="num">'+n+'</td><td class="num"><b>'+(n?fmt(avg,2):'–')+'</b></td><td class="td">'+(td?'<span class="gc '+gcls(td)+'">'+esc(td)+'</span>':'')+(gf?'<small>'+esc(gf)+'?</small>':'')+'</td></tr>'});
+  h+='</tbody><tfoot><tr><td class="nm">Ø Klasse</td>'+colSum.map(([s,n])=>'<td class="c num">'+(n?fmt(s/n,2):'')+'</td>').join('')+'<td></td><td></td><td></td></tr></tfoot></table></div>';
+  return h}
+function rowNote(g,manual,key,r){
+  if(manual)return '<input class="f v nin" data-k="'+esc(key)+'" data-f="manuell" value="'+esc(r.manuell)+'" aria-label="Note '+esc(key)+'"'+(r.status?' disabled':'')+'>';
+  return '<output class="nbox '+gcls(g.t)+'"'+(g.info&&g.info!=='entschuldigt'?' data-tip="'+esc(g.info)+'"':'')+'>'+esc(g.t==='E'?'E':g.t||'')+(g.info==='Gnadenregel'?'<sup>*</sup>':'')+'</output>'}
+function isOpen(e,s){const r=e.werte?.[keyOf(s)]||{};return !String(r.roh||'').trim()&&!r.status&&!String(r.manuell||'').trim()}
+function rErh(){const e=cur,k=kursOf(e);if(!k)return '<div class="sheet empty">Klasse nicht gefunden.</div>';const d=D[e.disziplin],st=stufe(k),manual=isManual(e);
+  const c=compute(e),fehlt=k.s.filter(s=>isOpen(e,s)).length;
+  let h='<div class="ehead"><div><h2>'+esc(e.thema||e.notenart||'Neue Erhebung')+'</h2><span class="hint">Sport '+esc(k.klasse)+' · '+esc(deDate(e.datum))+' · '+esc(e.notenart)+'</span></div></div>';
+  h+='<details class="set" id="set"'+(setOpen?' open':'')+'><summary>Einstellungen <span>· '+esc(d?d.n:'Andere Disziplin')+' · '+esc(e.notenart)+' · Gewichtung '+esc(e.gewichtung??1)+'</span></summary><div class="form">';
+  h+='<label>Disziplin<select class="f" id="fDisz">'+Object.entries(D).map(([id,x])=>opt(id,x.n,e.disziplin)).join('')+opt('andere','Andere Disziplin (Note direkt)',e.disziplin)+'</select></label>';
+  h+='<label>Datum<input class="f" type="date" id="fDatum" value="'+esc(e.datum)+'"></label>';
+  h+='<label>Bereich<select class="f" id="fKat">'+Object.keys(ARTEN).map(a=>opt(a,a==='Sonstige'?'Sonstige Noten':a,e.kategorie)).join('')+'</select></label>';
+  h+='<label>Notenart<select class="f" id="fArt">'+(ARTEN[e.kategorie]||[]).map(a=>opt(a,a,e.notenart)).join('')+'</select></label>';
+  h+='<label>Thema<input class="f" id="fThema" value="'+esc(e.thema)+'"></label>';
+  h+='<label>Gewichtung<input class="f" id="fGew" inputmode="decimal" value="'+esc(e.gewichtung??1)+'"></label>';
+  if(d?.dauer)h+='<label>Testdauer<select class="f" id="fDauer">'+opt(40,'40 Sekunden',e.dauer||40)+opt(60,'60 Sekunden',e.dauer||40)+'</select></label>';
+  if(d&&!d.auto)h+='<label><span data-tip="Fehlt nur so viel zur besseren Note, gibt es die bessere Note mit −.">Gnadenregel ('+esc(d.u)+')</span><span class="row"><input type="checkbox" id="fGnade"'+(e.gnade?' checked':'')+' aria-label="Gnadenregel an"><input class="f" id="fTol" inputmode="decimal" value="'+esc(e.toleranz??d.tol)+'" aria-label="Toleranz"></span></label>';
+  h+='</div></details>';
+  if(d&&(st<d.c[0]||st>d.c[d.c.length-1]))h+='<div class="warn">Stufe '+st+' nicht in der Tabelle, es gilt die Spalte '+(d.c[colIdx(d,st)]<3?'SEP':d.c[colIdx(d,st)])+'.</div>';
+  h+='<div class="erh"><div class="sheet scroll"><div class="filter" role="group" aria-label="Anzeige"><button type="button" class="tab'+(nurOffen?'':' on')+'" data-filter="0">Alle ('+k.s.length+')</button><button type="button" class="tab'+(nurOffen?' on':'')+'" data-filter="1">Ohne Eintrag ('+fehlt+')</button></div>';
+  h+='<table class="tbl"><thead><tr><th>Nr.</th><th>Name</th><th data-tip="'+(manual?'Notiz, z. B. Punkte. ':'')+'Enter = nächster Schüler. E, U oder V eintippen = entschuldigt, unentschuldigt, verweigert.'+(e.disziplin==='ausdauer'?' Minuten auch als 13:30.':'')+'">'+(manual?'Notiz':'Wert ('+esc(d.u)+')')+' ⓘ</th><th>Note</th><th data-tip="E = entschuldigt (keine Note), U = unentschuldigt (6), V = verweigert (6)">Status ⓘ</th></tr></thead><tbody>';
+  let shown=0;k.s.forEach((s,i)=>{const key=keyOf(s),r=e.werte?.[key]||{};if(nurOffen&&!isOpen(e,s)&&!(document.activeElement?.dataset?.k===key))return;shown++;
+    h+='<tr><td class="num">'+(i+1)+'</td><td class="nm">'+esc(s[0])+'<small>'+(gOf(s)==='w'||gOf(s)==='m'?gOf(s):'?')+'</small></td>';
+    h+='<td><input class="f v wert" data-k="'+esc(key)+'" data-f="roh" inputmode="'+(manual?'text':'decimal')+'" enterkeyhint="next" autocomplete="off" value="'+esc(r.roh)+'" aria-label="Wert '+esc(key)+'"'+(manual?' style="text-align:left"':'')+'></td>';
+    h+='<td class="nc">'+rowNote(grade(e,s,r),manual,key,r)+'</td>';
+    h+='<td><select class="f v st" data-k="'+esc(key)+'" data-f="status" aria-label="Status '+esc(key)+'">'+opt('','–',r.status)+opt('E','E',r.status)+opt('U','U',r.status)+opt('V','V',r.status)+'</select></td></tr>'});
+  if(!shown)h+='<tr><td colspan="5" class="empty">Alle Schüler haben einen Eintrag.</td></tr>';
+  h+='</tbody></table></div>';
+  const mx=Math.max(1,...c.spiegel);
+  h+='<div class="side"><div class="sheet"><div class="spiegel">'+c.spiegel.map((n,i)=>'<div class="bar n'+(i+1)+'"><span>'+n+'</span><i style="height:'+Math.round(n/mx*90)+'px"></i><em>'+(i+1)+'</em></div>').join('')+'</div>';
+  h+='<div class="kpis"><span><b>'+(c.schnitt?fmt(c.schnitt,2):'–')+'</b>Ø</span><span><b>'+c.anzahl+'</b>Noten</span><span><b>'+fehlt+'</b>ohne Eintrag</span></div></div>';
+  if(!manual){const tw=thr(e,'w',st),tm=thr(e,'m',st);h+='<div class="sheet"><h3 data-tip="Darunter 5−. Eine 6 nur bei U oder V. Oberes Drittel +, unteres Drittel −.'+(d.auto?' Gnadenregel: 1–2 Durchschläge fehlen → bessere Note mit −.':'')+(d.dauer&&Number(e.dauer||40)===40?' Werte für 40 s umgerechnet.':'')+'">Grenzwerte Kl. '+st+' ('+esc(d.u)+') ⓘ</h3><table><thead><tr><th>Note</th><th class="num">Mädchen</th><th class="num">Jungen</th></tr></thead><tbody>'+[0,1,2,3,4].map(i=>'<tr><td><span class="gc g'+(i+1)+'">'+(i+1)+'</span></td><td class="num">'+(d.hi?'ab ':'bis ')+fmt(tw[i],d.d)+'</td><td class="num">'+(d.hi?'ab ':'bis ')+fmt(tm[i],d.d)+'</td></tr>').join('')+'</tbody></table></div>'}
+  h+='</div></div>';
+  h+='<div class="foot"><button class="btn" type="button" id="bCopy" data-tip="Name, Wert und Note als Tabelle in die Zwischenablage, z. B. zum Abtippen in den Schulmanager.">Liste kopieren</button><button class="btn d" type="button" id="bDel">Löschen</button></div>';
+  return h}
+function render(){
+  $('#crumbs').innerHTML=crumbs();$('#who').textContent=P&&!['profil','pin','setup'].includes(view)?P.name:'';
+  const foc=document.activeElement,fk=foc?.dataset?.k,ff=foc?.dataset?.f,fid=foc?.id;let pos=null;try{pos=foc?.selectionStart}catch(_){}
+  $('#main').innerHTML=view==='setup'?rSetup():view==='pin'?rPin():!P?rProfil():view==='import'?rImport():view==='erh'&&cur?rErh():view==='klasse'?rKlasse():rStart();
+  const back=fk?[...document.querySelectorAll('.v')].find(x=>x.dataset.k===fk&&x.dataset.f===ff):fid?document.getElementById(fid):null;
+  if(back){back.focus();try{if(pos!=null)back.setSelectionRange(pos,pos)}catch(_){}}
+  else if(view==='pin')$('#fPin')?.focus();
+}
+function updRow(inp){const k=kursOf(cur),key=inp.dataset.k,s=k.s.find(x=>keyOf(x)===key);const r=cur.werte?.[key]||{};const g=grade(cur,s,r);
+  if(!isManual(cur))inp.closest('tr').querySelector('.nc').innerHTML=rowNote(g,false,key,r);
+  const c=compute(cur),mx=Math.max(1,...c.spiegel);document.querySelectorAll('.bar').forEach((b,i)=>{b.querySelector('span').textContent=c.spiegel[i];b.querySelector('i').style.height=Math.round(c.spiegel[i]/mx*90)+'px'});
+  const kp=document.querySelectorAll('.kpis b');kp[0].textContent=c.schnitt?fmt(c.schnitt,2):'–';kp[1].textContent=c.anzahl;kp[2].textContent=k.s.filter(x=>isOpen(cur,x)).length}
+function change(fn,rerender){if(!cur)return;fn(cur);const c=compute(cur);cur.noten=c.noten;cur.spiegel=c.spiegel;cur.schnitt=c.schnitt;cur.geaendert=Date.now();P.erh[cur.id]=cur;saveSoon();if(rerender!==false)render()}
+function flush(){if(dirty)saveP()}
+function go(v,id){flush();if(v!=='erh')cur=null;if(v!=='start')msg='';view=v;if(id)kursId=id;render();window.scrollTo(0,0)}
+function openErh(id){nurOffen=false;flush();cur=P.erh[id];kursId=cur.kursId;setOpen=!Object.keys(cur.werte||{}).length;view='erh';render();window.scrollTo(0,0)}
+function newErh(){nurOffen=false;const k=kursById(kursId);if(!k)return;const id='e'+Date.now().toString(36);
+  cur={id,kursId:k.id,klasse:k.klasse,datum:today(),kategorie:'Sonstige',notenart:'LK',disziplin:'seil',thema:D.seil.n,themaAuto:true,gewichtung:1,dauer:40,gnade:false,werte:{},geaendert:Date.now()};
+  setOpen=true;view='erh';change(()=>{});window.scrollTo(0,0)}
+function lock(){flush();P=null;cur=null;msg='';view=profiles.length?'pin':'setup';if(!pickId&&profiles.length===1)pickId=profiles[0].id;if(!pickId)view='profil';render()}
+async function pruefePin(v){const p=profiles.find(x=>x.id===pickId);const data=lsGet('p:'+pickId);if(!p||!data)return;const h=await hashPin(data.pinSalt||data.id,v);
+  if(h===data.pin){P=data;P.erh=P.erh||{};P.kurse=P.kurse||[];msg='';view='start';persist();linkUebernehmen();render()}else{const i=$('#fPin');if(i){i.value='';i.classList.add('shake');setTimeout(()=>i.classList.remove('shake'),400)}$('#pinErr').textContent='Falsche PIN.'}}
+async function anlegen(){const name=$('#fName').value.trim(),a=$('#fPin1').value,b=$('#fPin2').value,err=$('#setErr');
+  if(!name)return err.textContent='Bitte einen Namen eingeben.';if(!/^\d{4}$/.test(a))return err.textContent='Die PIN muss aus 4 Ziffern bestehen.';if(a!==b)return err.textContent='Die beiden PINs stimmen nicht überein.';
+  if(profiles.some(p=>p.name===name))return err.textContent='Diesen Namen gibt es auf diesem Gerät schon.';
+  const id='p'+Date.now().toString(36);P={id,name,pin:await hashPin(id,a),kurse:[],erh:{},sicher:0};profiles.push({id,name});saveProfiles();saveP();pickId=id;persist();linkUebernehmen();view=kurse().length?'start':'import';render()}
+/* ---------- Hinweise per Maus oder langem Tippen ---------- */
+let tipEl=null,lp=null,lpShown=false;const tipOff=()=>{tipEl?.classList.remove('tipon');tipEl=null};
+const tipOn=el=>{tipOff();tipEl=el;el.classList.add('tipon');setTimeout(()=>{if(tipEl===el)tipOff()},4000)};
+let px=0,py=0;document.addEventListener('pointerdown',ev=>{if(ev.pointerType==='mouse')return;const b=ev.target.closest('button[data-tip]');if(!b)return;px=ev.clientX;py=ev.clientY;lpShown=false;lp=setTimeout(()=>{tipOn(b);lpShown=true},500)});
+['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,()=>clearTimeout(lp)));document.addEventListener('pointermove',ev=>{if(ev.pointerType!=='mouse'&&Math.hypot(ev.clientX-px,ev.clientY-py)>10)clearTimeout(lp)});
+document.addEventListener('contextmenu',ev=>{if(ev.target.closest('button[data-tip]'))ev.preventDefault()});
+document.addEventListener('click',ev=>{if(lpShown){lpShown=false;ev.preventDefault();ev.stopImmediatePropagation();return}const tp=ev.target.closest('[data-tip]');if(tp&&!tp.closest('button')){tipEl===tp?tipOff():tipOn(tp);return}tipOff()},true);
+/* ---------- Bedienung ---------- */
+document.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t)return;
+  if(t.dataset.nav){if(t.dataset.nav==='profil'){P=null;pickId=null;view='profil';return render()}return go(t.dataset.nav)}
+  if(t.dataset.profil){pickId=t.dataset.profil;msg='';view='pin';return render()}
+  if(t.dataset.kurs){tab='uebersicht';hjSel='';return go('klasse',t.dataset.kurs)}
+  if(t.dataset.tab){tab=t.dataset.tab;msg='';return render()}
+  if(t.dataset.filter){nurOffen=t.dataset.filter==='1';return render()}
+  if(t.dataset.hj){hjSel=t.dataset.hj;return render()}
+  if(t.dataset.delsch!=null){const k=kursById(kursId),i=+t.dataset.delsch;if(t.dataset.sure){const nm=k.s[i][0];k.s.splice(i,1);saveP();msg=nm+' wurde entfernt.';return render()}t.dataset.sure=1;t.textContent=k.s[i][0]+' wirklich entfernen?';return}
+  if(t.dataset.erh)return openErh(t.dataset.erh);
+  if(t.dataset.delkurs){const k=kursById(t.dataset.delkurs);const n=erhOf(k.id).length;if(t.dataset.sure){P.kurse=P.kurse.filter(x=>x!==k);Object.values(P.erh).filter(e=>e.kursId===k.id).forEach(e=>delete P.erh[e.id]);saveP();render()}else{t.dataset.sure=1;t.textContent=n?'Mit '+n+' Erhebung'+(n===1?'':'en')+' löschen?':'Wirklich entfernen?'}return}
+  const id=t.id;
+  if(id==='bSetup'){view='setup';return render()}
+  if(id==='bAnlegen')return anlegen();
+  if(id==='bRestore')return wiederherstellen();
+  if(id==='bSichern'||id==='bSichern2')return sichern(t);
+  if(id==='bAbmelden')return lock();
+  if(id==='bImport'){const r=parseListe(importText);uebernehmen(r.klassen);importText='';msg=r.klassen.length===1?'Klasse '+r.klassen[0].klasse+' übernommen.':r.klassen.length+' Klassen übernommen.';view='start';render();return}
+  if(id==='bVergessen'){$('#vergessen').innerHTML='<div class="warn">Die PIN lässt sich nicht zurückholen. Du kannst eine Sicherung einlesen (dort gilt die PIN von damals) oder den Namen samt allen Noten auf diesem Gerät löschen.<div class="row wrap" style="margin-top:8px"><button type="button" class="btn" id="bRestore">Sicherung einlesen</button><button type="button" class="btn d" id="bProfilDel">Name und Noten löschen</button></div></div>';return}
+  if(id==='bProfilDel'){if(t.dataset.sure){localStorage.removeItem(LS+':p:'+pickId);profiles=profiles.filter(p=>p.id!==pickId);saveProfiles();pickId=null;view=profiles.length?'profil':'setup';return render()}t.dataset.sure=1;t.textContent='Wirklich alles löschen?';return}
+  if(id==='bNew')newErh();
+  if(id==='bSchueler'){tab='schueler';msg='';render();$('#fSName')?.focus();return}
+  if(id==='bSAdd'){const k=kursById(kursId),nm=$('#fSName').value.trim().replace(/\s+/g,' '),g=$('#fSG').value,err=$('#sErr');
+    if(!nm)return err.textContent='Bitte einen Vornamen eingeben.';if(!g)return err.textContent='Bitte m oder w wählen.';
+    if(k.s.some(s=>s[0].toLowerCase()===nm.toLowerCase()))return err.textContent='„'+nm+'“ gibt es schon. Bitte den Anfangsbuchstaben des Nachnamens ergänzen, z. B. „'+nm+' S.“';
+    k.s.push([nm,g]);saveP();msg=nm+' wurde hinzugefügt.';render();$('#fSName')?.focus();return}
+  if(id==='bDel'){if(t.dataset.sure){delete P.erh[cur.id];saveP();cur=null;tab='erhebungen';go('klasse')}else{t.dataset.sure=1;t.textContent='Wirklich löschen?'}}
+  if(id==='bCopy'){const k=kursOf(cur),c=compute(cur);const txt=['Nr.\tName\tWert\tNote'].concat(k.s.map((s,i)=>{const x=c.noten[keyOf(s)];return (i+1)+'\t'+keyOf(s)+'\t'+(x.roh||x.status||'')+'\t'+x.text})).join('\n');navigator.clipboard?.writeText(txt).then(()=>{t.textContent='Kopiert'},()=>{t.textContent='Kopieren nicht erlaubt'})}
+});
+document.addEventListener('input',ev=>{const t=ev.target;
+  if(t.id==='fPin'&&/^\d{4}$/.test(t.value))return pruefePin(t.value);
+  if(t.id==='fListe'){importText=t.value;$('#vorschau').innerHTML=vorschau(parseListe(importText));return}
+  if(!cur||view!=='erh')return;
+  if(t.classList.contains('v')){const k=t.dataset.k,f=t.dataset.f;change(e=>{e.werte=e.werte||{};const r={...(e.werte[k]||{})};r[f]=t.value;const raw=String(r.roh||'').trim().toUpperCase();if(f==='roh'&&['E','U','V'].includes(raw)){r.status=raw;r.roh=''}e.werte[k]=r},f==='status'||(f==='roh'&&['E','U','V'].includes(t.value.trim().toUpperCase())));if(f!=='status')updRow(t);return}
+  const m={fDatum:'datum',fThema:'thema',fGew:'gewichtung',fTol:'toleranz'};if(m[t.id])change(e=>{e[m[t.id]]=t.value;if(t.id==='fThema')e.themaAuto=false},t.id==='fTol');
+});
+document.addEventListener('change',ev=>{const t=ev.target;if(!cur||view!=='erh')return;
+  if(t.id==='fKat')change(e=>{e.kategorie=t.value;e.notenart=ARTEN[t.value][0]});
+  if(t.id==='fArt')change(e=>{e.notenart=t.value});
+  if(t.id==='fDisz')change(e=>{e.disziplin=t.value;if(e.themaAuto)e.thema=t.value==='andere'?'':D[t.value].n});
+  if(t.id==='fDauer')change(e=>{e.dauer=Number(t.value)});
+  if(t.id==='fGnade')change(e=>{e.gnade=t.checked});
+  if(['fDatum','fThema','fGew'].includes(t.id))render();
+});
+document.addEventListener('keydown',ev=>{const t=ev.target;if(ev.key==='Enter'&&t.id==='fSName'){ev.preventDefault();return $('#bSAdd').click()}if(ev.key==='Enter'&&t.closest('.lock')&&t.id!=='fPin'&&view==='setup'){ev.preventDefault();return anlegen()}
+  if(ev.key!=='Enter'||!t.matches('input.v'))return;ev.preventDefault();const all=[...document.querySelectorAll('input.v[data-f="'+t.dataset.f+'"]')];const n=all[all.indexOf(t)+1];if(n){n.focus();n.select()}else t.blur()});
+window.addEventListener('pagehide',flush);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){flush();hiddenAt=Date.now()}else if(P&&hiddenAt&&Date.now()-hiddenAt>15*60e3){lock()}});
+document.addEventListener('toggle',ev=>{if(ev.target.id==='set')setOpen=ev.target.open},true);
+window.addEventListener('storage',ev=>{if(P&&ev.key===LS+':p:'+P.id&&!dirty){const d=lsGet('p:'+P.id);if(d){P=d;if(cur)cur=P.erh[cur.id]||null;render()}}});
+/* ---------- Start ---------- */
+(function start(){let ok=true;try{localStorage.setItem(LS+':test','1');localStorage.removeItem(LS+':test')}catch(_){ok=false}
+  if(!ok){$('#main').innerHTML='<div class="sheet empty">Dieser Browser erlaubt hier kein Speichern. Bitte das Programm direkt in Safari, Edge oder Chrome öffnen, nicht im privaten Modus.</div>';setSync('Kein Speicher');return}
+  LINK=linkDaten();loadProfiles();if(profiles.length===1)pickId=profiles[0].id;view=profiles.length===1?'pin':profiles.length?'profil':'setup';setSync('Nur auf diesem Gerät');render()})();
+}
+</script>
+</body>
+</html>
