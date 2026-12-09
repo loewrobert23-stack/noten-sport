@@ -385,7 +385,8 @@ function rErh(){const e=cur,k=kursOf(e);if(!k)return '<div class="sheet empty">K
   h+='<div class="kpis"><span><b>'+(c.schnitt?fmt(c.schnitt,2):'–')+'</b>Ø</span><span><b>'+c.anzahl+'</b>Noten</span><span><b>'+fehlt+'</b>ohne Eintrag</span></div></div>';
   if(!manual){const tw=thr(e,'w',st),tm=thr(e,'m',st);h+='<div class="sheet"><h3 data-tip="Darunter 5−. Eine 6 nur bei U oder V. Oberes Drittel +, unteres Drittel −.'+(d.auto?' Gnadenregel: 1–2 Durchschläge fehlen → bessere Note mit −.':'')+(d.dauer&&Number(e.dauer||40)===40?' Werte für 40 s umgerechnet.':'')+'">Grenzwerte Kl. '+st+' ('+esc(d.u)+') ⓘ</h3><table><thead><tr><th>Note</th><th class="num">Mädchen</th><th class="num">Jungen</th></tr></thead><tbody>'+[0,1,2,3,4].map(i=>'<tr><td><span class="gc g'+(i+1)+'">'+(i+1)+'</span></td><td class="num">'+(d.hi?'ab ':'bis ')+fmt(tw[i],d.d)+'</td><td class="num">'+(d.hi?'ab ':'bis ')+fmt(tm[i],d.d)+'</td></tr>').join('')+'</tbody></table></div>'}
   h+='</div></div>';
-  h+='<div class="foot"><button class="btn" type="button" id="bCopy" data-tip="Name, Wert und Note als Tabelle in die Zwischenablage, z. B. zum Abtippen in den Schulmanager.">Liste kopieren</button><button class="btn d" type="button" id="bDel">Löschen</button></div>';
+  const gesi=P.sicher&&(cur.geaendert||0)<=P.sicher;
+  h+='<div class="foot"><div class="row wrap"><button class="btn '+(gesi?'':'a')+'" type="button" id="bSichern3" data-tip="Speichert alle Noten als Datei, z. B. im Nextcloud-Ordner. Ohne Internet kann man die Datei auch erst auf dem iPad ablegen.">'+(gesi?'Gesichert ✓':'Sichern')+'</button><button class="btn" type="button" id="bCopy" data-tip="Kopiert Name, Wert und Note dieser Erhebung, damit du sie woanders einfügen kannst, z. B. in Excel, eine E-Mail oder eine Notiz. Es wird nichts hochgeladen. Für die Sicherung in der Nextcloud gibt es auf der Startseite „Sichern“.">Noten zum Einfügen kopieren</button></div><button class="btn d" type="button" id="bDel">Löschen</button></div>';
   return h}
 function render(){
   $('#crumbs').innerHTML=crumbs();$('#who').textContent=P&&!['profil','pin','setup'].includes(view)?P.name:'';
@@ -398,7 +399,7 @@ function render(){
 function updRow(inp){const k=kursOf(cur),key=inp.dataset.k,s=k.s.find(x=>keyOf(x)===key);const r=cur.werte?.[key]||{};const g=grade(cur,s,r);
   if(!isManual(cur))inp.closest('tr').querySelector('.nc').innerHTML=rowNote(g,false,key,r);
   const c=compute(cur),mx=Math.max(1,...c.spiegel);document.querySelectorAll('.bar').forEach((b,i)=>{b.querySelector('span').textContent=c.spiegel[i];b.querySelector('i').style.height=Math.round(c.spiegel[i]/mx*90)+'px'});
-  const kp=document.querySelectorAll('.kpis b');kp[0].textContent=c.schnitt?fmt(c.schnitt,2):'–';kp[1].textContent=c.anzahl;kp[2].textContent=k.s.filter(x=>isOpen(cur,x)).length}
+  const kp=document.querySelectorAll('.kpis b');kp[0].textContent=c.schnitt?fmt(c.schnitt,2):'–';kp[1].textContent=c.anzahl;kp[2].textContent=k.s.filter(x=>isOpen(cur,x)).length;const sb=$('#bSichern3');if(sb&&sb.textContent!=='Sichern'){sb.textContent='Sichern';sb.classList.add('a')}}
 function change(fn,rerender){if(!cur)return;fn(cur);const c=compute(cur);cur.noten=c.noten;cur.spiegel=c.spiegel;cur.schnitt=c.schnitt;cur.geaendert=Date.now();P.erh[cur.id]=cur;saveSoon();if(rerender!==false)render()}
 function flush(){if(dirty)saveP()}
 function go(v,id){flush();if(v!=='erh')cur=null;if(v!=='start')msg='';view=v;if(id)kursId=id;render();window.scrollTo(0,0)}
@@ -435,7 +436,7 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t
   if(id==='bSetup'){view='setup';return render()}
   if(id==='bAnlegen')return anlegen();
   if(id==='bRestore')return wiederherstellen();
-  if(id==='bSichern'||id==='bSichern2')return sichern(t);
+  if(id==='bSichern'||id==='bSichern2'||id==='bSichern3')return sichern(t);
   if(id==='bAbmelden')return lock();
   if(id==='bImport'){const r=parseListe(importText);uebernehmen(r.klassen);importText='';msg=r.klassen.length===1?'Klasse '+r.klassen[0].klasse+' übernommen.':r.klassen.length+' Klassen übernommen.';view='start';render();return}
   if(id==='bVergessen'){$('#vergessen').innerHTML='<div class="warn">Die PIN lässt sich nicht zurückholen. Du kannst eine Sicherung einlesen (dort gilt die PIN von damals) oder den Namen samt allen Noten auf diesem Gerät löschen.<div class="row wrap" style="margin-top:8px"><button type="button" class="btn" id="bRestore">Sicherung einlesen</button><button type="button" class="btn d" id="bProfilDel">Name und Noten löschen</button></div></div>';return}
@@ -447,7 +448,7 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t
     if(k.s.some(s=>s[0].toLowerCase()===nm.toLowerCase()))return err.textContent='„'+nm+'“ gibt es schon. Bitte den Anfangsbuchstaben des Nachnamens ergänzen, z. B. „'+nm+' S.“';
     k.s.push([nm,g]);saveP();msg=nm+' wurde hinzugefügt.';render();$('#fSName')?.focus();return}
   if(id==='bDel'){if(t.dataset.sure){delete P.erh[cur.id];saveP();cur=null;tab='erhebungen';go('klasse')}else{t.dataset.sure=1;t.textContent='Wirklich löschen?'}}
-  if(id==='bCopy'){const k=kursOf(cur),c=compute(cur);const txt=['Nr.\tName\tWert\tNote'].concat(k.s.map((s,i)=>{const x=c.noten[keyOf(s)];return (i+1)+'\t'+keyOf(s)+'\t'+(x.roh||x.status||'')+'\t'+x.text})).join('\n');navigator.clipboard?.writeText(txt).then(()=>{t.textContent='Kopiert'},()=>{t.textContent='Kopieren nicht erlaubt'})}
+  if(id==='bCopy'){const k=kursOf(cur),c=compute(cur);const txt=['Nr.\tName\tWert\tNote'].concat(k.s.map((s,i)=>{const x=c.noten[keyOf(s)];return (i+1)+'\t'+keyOf(s)+'\t'+(x.roh||x.status||'')+'\t'+x.text})).join('\n');navigator.clipboard?.writeText(txt).then(()=>{t.textContent='Kopiert – jetzt woanders einfügen'},()=>{t.textContent='Kopieren nicht erlaubt'})}
 });
 document.addEventListener('input',ev=>{const t=ev.target;
   if(t.id==='fPin'&&/^\d{4}$/.test(t.value))return pruefePin(t.value);
