@@ -209,6 +209,15 @@ main{container-type:inline-size;width:100%}
 .tbl td{padding-top:3px;padding-bottom:3px}
 .legend.hint{margin:4px 0 8px;font-size:13.5px}
 @container (min-width:860px){.erh{grid-template-columns:minmax(0,1fr) 300px}.side{position:sticky;top:12px}}
+.cool{position:relative;display:flex;align-items:center;gap:9px;margin:14px 6px 4px;padding:9px 10px 10px;border-radius:14px;background:linear-gradient(135deg,color-mix(in srgb,var(--sky) 24%,var(--sheet)),color-mix(in srgb,var(--org) 18%,var(--sheet)));border:1px solid color-mix(in srgb,var(--sky) 40%,var(--line));box-shadow:0 3px 0 color-mix(in srgb,var(--org) 55%,transparent);transform:rotate(-2.5deg);transition:transform .25s ease;user-select:none;-webkit-user-select:none}
+.cool:hover,.cool:active{transform:rotate(0) scale(1.04)}
+.cool svg{flex:none;width:32px;height:18px;overflow:visible;transition:transform .3s ease}
+.cool:hover svg,.cool:active svg{transform:translateY(-4px) rotate(-10deg)}
+.cool .lbl{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.cool small{font-size:9.5px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--skyd)}
+.cool b{align-self:flex-start;font-family:Outfit,Inter,sans-serif;font-size:15.5px;font-weight:700;color:var(--ink);letter-spacing:-.01em;white-space:nowrap;background:linear-gradient(var(--org),var(--org)) 0 100%/100% 3px no-repeat;padding-bottom:2px}
+@media(min-width:701px){body.mini .cool{transform:none;margin:10px 0 2px;padding:8px 0;justify-content:center;background:none;border:0;box-shadow:none}body.mini .cool .lbl{display:none}}
+@media(prefers-reduced-motion:reduce){.cool,.cool svg{transition:none}}
 </style>
 </head>
 <body class="app lockview">
@@ -386,6 +395,7 @@ function wiederherstellen(){const inp=document.createElement('input');inp.type='
 /* ---------- Ansichten ---------- */
 const LOCKV=['profil','pin','setup'];
 function sicherNoetig(){const n=Object.values(P.erh||{}).filter(e=>Object.keys(e.werte||{}).length).length;if(!n)return false;const t=P.sicher||0;return !t||Object.values(P.erh).some(e=>(e.geaendert||0)>t)}
+const COOL='<div class="cool" role="img" aria-label="Fachschaft Sport – die coolen Lehrer" title="Fachschaft Sport – die coolen Lehrer"><svg viewBox="0 0 40 20" aria-hidden="true"><path d="M1 6.5h3M36 6.5h3" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/><path d="M17 6.8q3-2.6 6 0" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/><path d="M4 5h12.6q1.3 0 1 1.5l-1.5 7q-.9 4.5-5.6 4.5t-5.6-4.5L3 6.5Q2.7 5 4 5z" fill="#10223a" stroke="var(--ink)" stroke-width="1.2"/><path d="M23.4 5H36q1.3 0 1 1.5l-1.5 7q-.9 4.5-5.6 4.5t-5.6-4.5L22.4 6.5Q22.1 5 23.4 5z" fill="#10223a" stroke="var(--ink)" stroke-width="1.2"/><path d="M6.5 9.5l3.5-2.3M26 9.5l3.5-2.3" stroke="#fff" stroke-opacity=".75" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lbl"><small>Fachschaft Sport</small><b>die coolen Lehrer</b></span></div>';
 function rSide(){const tag=TAGE[new Date().getDay()],need=sicherNoetig(),k0=view==='erh'?cur?.kursId:view==='klasse'?kursId:null;
   const cp=c=>c?' aria-current="page"':'';
   let h='<div class="sbhead"><span class="logo"><img src="'+LOGO+'" width="42" height="37" alt="Logo der IGS Regine Hildebrandt"></span><span class="lbl"><b>Sportnoten</b><small>IGS „Regine Hildebrandt“<br>Fachschaft Sport</small></span></div>';
@@ -399,7 +409,7 @@ function rSide(){const tag=TAGE[new Date().getDay()],need=sicherNoetig(),k0=view
   h+='<button type="button" class="nv" data-nav="import" aria-label="Klassenlisten" title="Klassenlisten"'+cp(view==='import')+'>'+ic('list')+'<span class="cap">Listen</span><span class="lbl">Klassenlisten</span></button>';
   h+='<button type="button" class="nv" id="bAbmelden" aria-label="Abmelden" title="Abmelden">'+ic('lock')+'<span class="cap">Sperren</span><span class="lbl">Abmelden</span></button>';
   h+='<div class="sbinfo"><b>'+esc(P.name)+'</b><span id="sync">'+esc(syncText)+'</span><span class="offl" id="net"'+(offline?'':' hidden')+' title="Ohne Internet – alles wird trotzdem gespeichert">'+ic('off')+'<span>Offline</span></span></div>';
-  return h+'<p class="sbtag"><b>Fachschaft Sport</b><br>die coolen Lehrer</p>'}
+  return h+COOL}
 function iosWarn(){return IOS&&!STANDALONE?'<div class="warn"><b>Bitte über das Symbol auf dem Home-Bildschirm öffnen.</b> In Safari kann das iPad die Noten nach einigen Tagen löschen.</div>':''}
 function rProfil(){let h='<div class="lock sheet">'+'<img class="biglogo" src="'+BIGLOGO+'" alt="">'+'<h2>Wer bist du?</h2>';
   h+=profiles.length?'<div class="plist">'+profiles.map(p=>'<button type="button" class="btn big" data-profil="'+esc(p.id)+'">'+esc(p.name)+'</button>').join('')+'</div>':'<p class="hint">Auf diesem Gerät ist noch niemand eingerichtet.</p>';
