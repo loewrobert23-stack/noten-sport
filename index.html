@@ -436,7 +436,7 @@ function sicherHinweis(){if(!sicherNoetig())return '';const t=P.sicher||0,tage=M
   return '<div class="warn row wrap"><span>'+(t?'Neue Noten seit der letzten Sicherung'+(tage>0?' (vor '+tage+(tage===1?' Tag':' Tagen')+')':'')+'.':'Noch keine Sicherung.')+' Die Noten liegen nur auf diesem Gerät.</span><button type="button" class="btn a" id="bSichern">Jetzt sichern</button></div>'}
 function rStart(){const ks=kurse();if(!ks.length)return '<div class="sheet empty"><p>Noch keine Klassen eingerichtet.</p><button type="button" class="btn p big" data-nav="import">Klassenliste einfügen</button></div>';
   const tag=TAGE[new Date().getDay()];const heute=ks.map(k=>({k,s:(k.zeiten||[]).filter(z=>z[0]===tag).map(z=>z[1])})).filter(x=>x.s.length).sort((a,b)=>Math.min(...a.s)-Math.min(...b.s));
-  let h=iosWarn()+sicherHinweis();
+  let h=iosWarn();
   if(heute.length)h+='<section class="grp heute"><h2 class="sec">Heute <span>'+esc(TAGLANG[tag]||'')+'</span></h2><div class="cards">'+heute.map(x=>card(x.k,x.s.sort((a,b)=>a-b).join('./')+'. Stunde')).join('')+'</div></section>';
   h+='<section class="grp"><h2 class="sec">Sport <span>'+ks.length+(ks.length===1?' Klasse':' Klassen')+'</span></h2><div class="cards">'+ks.map(k=>card(k)).join('')+'</div></section>';
   return h}
