@@ -77,8 +77,6 @@ main{container-type:inline-size;width:100%;max-width:1440px;margin:0 auto;paddin
 .kl .nv:hover{background:color-mix(in srgb,var(--ink) 10%,var(--sheet))}
 .kl .nv[aria-current="page"]{background:var(--accfill);color:#fff}
 .nv .k{font-weight:500;font-size:16px;line-height:20px;font-variant-numeric:tabular-nums}
-.nv .heute{font-size:11px;line-height:12px;font-weight:500;color:var(--acc)}
-.nv[aria-current="page"] .heute{color:inherit}
 .dot{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--org)}
 .sbsec{font-size:13px;line-height:16px;font-weight:500;color:var(--mute);padding:16px 4px 8px}
 .sbsp{flex:1 1 12px}
@@ -98,13 +96,12 @@ main{container-type:inline-size;width:100%;max-width:1440px;margin:0 auto;paddin
 @media(min-width:701px){
  body.mini{--sbw:72px}
  body.mini .sb{padding-inline:8px}
- body.mini .sb .lbl,body.mini .sbsec,body.mini .sbwait,body.mini .nv .heute,body.mini .sbinfo>:not(.offl),body.mini .offl span{display:none}
+ body.mini .sb .lbl,body.mini .sbsec,body.mini .sbwait,body.mini .sbinfo>:not(.offl),body.mini .offl span{display:none}
  body.mini .sbinfo{align-items:center;padding:4px 0}
  body.mini .kl{grid-template-columns:minmax(0,1fr);margin-top:12px}
  body.mini .nv{justify-content:center;flex-direction:column;gap:0;padding:4px 0;min-height:48px}
  body.mini .cap{display:block;font-size:11px;line-height:16px;color:var(--mute);font-weight:400}
  body.mini .nv[aria-current] .cap,body.mini .nv.need .cap{color:inherit}
- body.mini .kl .nv.td:not([aria-current]) .k{color:var(--acc);font-weight:600}
  body.mini .sbhead{justify-content:center}
  body.mini .cool{margin:16px 4px 4px;padding:12px 0;justify-content:center}
 }
@@ -118,25 +115,7 @@ main{container-type:inline-size;width:100%;max-width:1440px;margin:0 auto;paddin
  .nv.tog{display:none}
 }
 
-/* Startseite */
 .sec{font-size:20px;line-height:28px;margin:0 0 12px}
-.sec span{font-size:14px;font-weight:400;color:var(--mute);margin-left:8px}
-.grp+.grp{margin-top:32px}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:12px}
-.card{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:4px 12px;text-align:left;background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:12px 16px;cursor:pointer;color:inherit}
-.card:hover{border-color:var(--acc)}
-.card b{font-size:22px;line-height:28px;font-weight:600;font-variant-numeric:tabular-nums}
-.card small{color:var(--mute);font-size:13px;line-height:20px}
-.card .t{text-align:right;white-space:nowrap}
-.card .m,.card .pill{grid-column:1/-1}
-.heute .sec{font-size:28px;line-height:36px;margin-bottom:16px}
-.heute .sec span{font-size:16px}
-.heute .cards{grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr))}
-.heute .card{background:var(--accfill);border-color:var(--accfill);color:#fff;padding:16px 20px}
-.heute .card:hover{background:color-mix(in srgb,var(--accfill) 88%,#000)}
-.heute .card b{font-size:44px;line-height:48px}
-.heute .card small{color:#dcebea;font-size:14px}
-.heute .card .t{font-size:16px;color:#fff}
 
 /* Klasse */
 .fach{display:block;font-size:14px;line-height:20px;color:var(--mute)}
@@ -269,10 +248,6 @@ textarea.f{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;marg
 
 @media(max-width:600px){
  main{padding-inline:12px}
- .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
- .heute .cards{grid-template-columns:minmax(0,1fr)}
- .card{padding:12px}
- .cards .card .t{white-space:normal}
  .sheet{padding:12px}
  .lock{padding:20px}
  .tbl th:first-child,.tbl td:first-child,.tbl td.nm small{display:none}
@@ -420,7 +395,6 @@ function linkUebernehmen(){if(!LINK||!P)return;P.links=P.links||[];if(P.links.in
   msg=(LINK.klassen.length===1?'Deine Klasse ':'Deine Klassen ')+LINK.klassen.map(k=>k.klasse).join(', ')+(LINK.klassen.length===1?' ist':' sind')+' eingerichtet.'}
 const erhOf=id=>Object.values(P?.erh||{}).filter(e=>e.kursId===id).sort((a,b)=>(a.datum||'').localeCompare(b.datum||'')||(a.geaendert||0)-(b.geaendert||0));
 function opt(v,l,sel){return '<option value="'+esc(v)+'"'+(String(v)===String(sel)?' selected':'')+'>'+esc(l)+'</option>'}
-const TAGE=['So','Mo','Di','Mi','Do','Fr','Sa'],TAGLANG={Mo:'Montag',Di:'Dienstag',Mi:'Mittwoch',Do:'Donnerstag',Fr:'Freitag'};
 function zeitText(k){const z=k.zeiten;if(!z||!z.length)return '';const by={};z.forEach(([t,s])=>{(by[t]=by[t]||[]).push(s)});
   return Object.entries(by).map(([t,ss])=>{ss.sort((a,b)=>a-b);return t+' '+(ss.length>1&&ss[ss.length-1]-ss[0]===ss.length-1?ss[0]+'.–'+ss[ss.length-1]+'.':ss.join('., ')+'.')}).join(' · ')+' Std.'}
 /* ---------- Klassenliste einlesen ---------- */
@@ -465,13 +439,13 @@ function wiederherstellen(){const inp=document.createElement('input');inp.type='
 const LOCKV=['profil','pin','setup'];
 function sicherNoetig(){const n=Object.values(P.erh||{}).filter(e=>Object.keys(e.werte||{}).length).length;if(!n)return false;const t=P.sicher||0;return !t||Object.values(P.erh).some(e=>(e.geaendert||0)>t)}
 const COOL='<div class="cool" role="img" aria-label="Fachschaft Sport – die coolen Lehrer" title="Fachschaft Sport – die coolen Lehrer"><svg viewBox="0 0 40 20" aria-hidden="true"><path d="M1 6.5h3M36 6.5h3" stroke="#171a1a" stroke-width="2" stroke-linecap="round"/><path d="M17 6.8q3-2.6 6 0" fill="none" stroke="#171a1a" stroke-width="2" stroke-linecap="round"/><path d="M4 5h12.6q1.3 0 1 1.5l-1.5 7q-.9 4.5-5.6 4.5t-5.6-4.5L3 6.5Q2.7 5 4 5z" fill="#171a1a" stroke="#171a1a" stroke-width="1.2"/><path d="M23.4 5H36q1.3 0 1 1.5l-1.5 7q-.9 4.5-5.6 4.5t-5.6-4.5L22.4 6.5Q22.1 5 23.4 5z" fill="#171a1a" stroke="#171a1a" stroke-width="1.2"/><path d="M6.5 9.5l3.5-2.3M26 9.5l3.5-2.3" stroke="#fff" stroke-opacity=".75" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lbl"><small>Fachschaft Sport</small><b>die coolen Lehrer</b></span></div>';
-function rSide(){const tag=TAGE[new Date().getDay()],need=sicherNoetig(),k0=view==='erh'?cur?.kursId:view==='klasse'?kursId:null;
+function rSide(){const need=sicherNoetig(),k0=view==='erh'?cur?.kursId:view==='klasse'?kursId:null;
   const cp=c=>c?' aria-current="page"':'';
   let h='<div class="sbhead"><span class="logo"><img src="'+LOGO+'" width="42" height="37" alt="Logo der IGS Regine Hildebrandt"></span><span class="lbl"><b>Sportnoten</b><small>IGS „Regine Hildebrandt“<br>Fachschaft Sport</small></span></div>';
   h+='<button type="button" class="nv tog" id="bSb" aria-expanded="'+!mini+'" aria-controls="sb" aria-label="'+(mini?'Seitenleiste ausklappen':'Seitenleiste einklappen')+'" title="'+(mini?'Ausklappen':'Einklappen')+'">'+ic(mini?'right':'left')+'<span class="cap">Menü</span><span class="lbl">Einklappen</span></button>';
-  h+='<nav aria-label="Hauptmenü"><button type="button" class="nv" data-nav="start" aria-label="Meine Klassen" title="Meine Klassen"'+cp(view==='start')+'>'+ic('home')+'<span class="cap">Start</span><span class="lbl">Meine Klassen</span></button>';
+  h+='<nav aria-label="Hauptmenü">';
   if(kurse().length)h+='<div class="sbsec">Klassen</div><div class="kl">';
-  kurse().forEach(k=>{const heute=(k.zeiten||[]).some(z=>z[0]===tag);h+='<button type="button" class="nv'+(heute?' td':'')+'" data-kurs="'+esc(k.id)+'" aria-label="Sport '+esc(k.klasse)+(heute?', heute':'')+'" title="Sport '+esc(k.klasse)+'"'+cp(k.id===k0)+'><span class="k">'+esc(k.klasse)+'</span>'+(heute?'<span class="heute">heute</span>':'')+'</button>'});if(kurse().length)h+='</div>';
+  kurse().forEach(k=>{h+='<button type="button" class="nv" data-kurs="'+esc(k.id)+'" aria-label="Sport '+esc(k.klasse)+'" title="Sport '+esc(k.klasse)+'"'+cp(k.id===k0)+'><span class="k">'+esc(k.klasse)+'</span>'+'</button>'});if(kurse().length)h+='</div>';
   h+='</nav><div class="sbsp"></div>';
   h+='<button type="button" class="nv'+(need?' need':'')+'" id="bSichern2" aria-label="Sichern'+(need?', neue Noten noch nicht gesichert':'')+'" title="Alle Noten als Datei sichern: In Dateien sichern → Auf meinem iPad">'+ic('save')+'<span class="cap">Sichern</span><span class="lbl">Sichern<small>'+(P.sicher?'zuletzt '+esc(new Date(P.sicher).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})):'noch nie gesichert')+'</small></span>'+(need?'<i class="dot"></i>':'')+'</button>';
   h+='<button type="button" class="nv" id="bRestore" aria-label="Sicherung einlesen" title="Sicherung einlesen">'+ic('load')+'<span class="cap">Einlesen</span><span class="lbl">Sicherung einlesen</span></button>';
@@ -500,17 +474,11 @@ function rImport(){const r=parseListe(importText);let h='<h2 class="sec">Klassen
 function vorschau(r){let h='';if(r.klassen.length)h+='<p>'+r.klassen.map(k=>{const m=k.s.filter(s=>s[1]==='m').length;return '<span class="pill g">'+esc(k.klasse)+': '+k.s.length+' Schüler ('+m+' m / '+(k.s.length-m)+' w)'+(k.zeiten.length?' · '+esc(zeitText(k)):'')+'</span>'}).join(' ')+'</p>';
   if(r.warn.length)h+='<div class="warn">'+r.warn.map(esc).join('<br>')+'</div>';
   if(r.klassen.length)h+='<button type="button" class="btn p big" id="bImport">'+(r.klassen.length===1?'Klasse übernehmen':r.klassen.length+' Klassen übernehmen')+'</button>';return h}
-function card(k,extra){const es=erhOf(k.id);return '<button type="button" class="card" data-kurs="'+esc(k.id)+'"><b>'+esc(k.klasse)+'</b>'+(extra?'<small class="t">'+esc(extra)+'</small>':'')+'<small class="m">'+k.s.length+' Schüler · '+es.length+(es.length===1?' Erhebung':' Erhebungen')+'</small></button>'}
 function sicherHinweis(){if(!sicherNoetig())return '';const t=P.sicher||0,tage=Math.floor((Date.now()-t)/864e5);
   return '<div class="warn row wrap"><span>'+(t?'Neue Noten seit der letzten Sicherung'+(tage>0?' (vor '+tage+(tage===1?' Tag':' Tagen')+')':'')+'.':'Noch keine Sicherung.')+' Die Noten liegen nur auf diesem Gerät.</span><button type="button" class="btn a" id="bSichern">Jetzt sichern</button></div>'}
-function rStart(){const ks=kurse();if(!ks.length)return '<div class="sheet empty"><p>Noch keine Klassen eingerichtet.</p><button type="button" class="btn p big" data-nav="import">Klassenliste einfügen</button></div>';
-  const tag=TAGE[new Date().getDay()];const heute=ks.map(k=>({k,s:(k.zeiten||[]).filter(z=>z[0]===tag).map(z=>z[1])})).filter(x=>x.s.length).sort((a,b)=>Math.min(...a.s)-Math.min(...b.s));
-  let h=iosWarn();
-  if(heute.length)h+='<section class="grp heute"><h2 class="sec">Heute <span>'+esc(TAGLANG[tag]||'')+'</span></h2><div class="cards">'+heute.map(x=>card(x.k,x.s.sort((a,b)=>a-b).join('./')+'. Stunde')).join('')+'</div></section>';
-  h+='<section class="grp"><h2 class="sec">Sport <span>'+ks.length+(ks.length===1?' Klasse':' Klassen')+'</span></h2><div class="cards">'+ks.map(k=>card(k)).join('')+'</div></section>';
-  return h}
+function rLeer(){return iosWarn()+'<div class="sheet empty"><p>Noch keine Klassen eingerichtet.</p><button type="button" class="btn p big" data-nav="import">Klassenliste einfügen</button></div>'}
 function rKlasse(){const k=kursById(kursId);if(!k)return '<div class="sheet empty">Klasse nicht gefunden.</div>';const es=erhOf(k.id);
-  let h='<div class="khead"><div><span class="fach">Sport</span><h2>'+esc(k.klasse)+'</h2><small class="hint">'+esc(zeitText(k))+'</small></div><div class="row wrap"><button class="btn big" type="button" id="bSchueler">'+ic('plus')+'Schüler</button><button class="btn p big" type="button" id="bNew">'+ic('plus')+'Neue Erhebung</button></div></div>';
+  let h=iosWarn()+'<div class="khead"><div><span class="fach">Sport</span><h2>'+esc(k.klasse)+'</h2><small class="hint">'+esc(zeitText(k))+'</small></div><div class="row wrap"><button class="btn big" type="button" id="bSchueler">'+ic('plus')+'Schüler</button><button class="btn p big" type="button" id="bNew">'+ic('plus')+'Neue Erhebung</button></div></div>';
   h+='<div class="tabs" role="tablist">'+[['uebersicht','Notenübersicht'],['erhebungen','Erhebungen ('+es.length+')'],['schueler','Schüler ('+k.s.length+')']].map(([t,l])=>'<button type="button" role="tab" aria-selected="'+(tab===t)+'" class="tab'+(tab===t?' on':'')+'" data-tab="'+t+'">'+esc(l)+'</button>').join('')+'</div>';
   if(tab==='schueler'){h+='<div class="sheet"><div class="sadd"><label>Neuer Schüler (Vorname)<input class="f" id="fSName" autocomplete="off" placeholder="z. B. Lena"></label><label>m/w<select class="f" id="fSG"><option value="">–</option><option value="m">m</option><option value="w">w</option></select></label><button type="button" class="btn p big" id="bSAdd">'+ic('plus')+'Hinzufügen</button></div><p class="err" id="sErr" role="alert"></p>';
     h+='<table><tbody>'+k.s.map((s,i)=>'<tr><td class="num">'+(i+1)+'</td><td class="nm">'+esc(s[0])+' <small class="hint">'+esc(gOf(s))+'</small></td><td class="num"><button type="button" class="btn d sm2" data-delsch="'+i+'">Entfernen</button></td></tr>').join('')+'</tbody></table><p class="hint">Neue Schüler kommen ans Ende der Liste. Beim Entfernen bleiben schon vergebene Noten in der Sicherung erhalten, sie werden nur nicht mehr angezeigt.</p></div>';return h}
@@ -559,11 +527,14 @@ function rErh(){const e=cur,k=kursOf(e);if(!k)return '<div class="sheet empty">K
   const gesi=P.sicher&&(cur.geaendert||0)<=P.sicher;
   h+='<div class="foot"><div class="row wrap"><button class="btn '+(gesi?'':'a')+'" type="button" id="bSichern3" data-tip="Speichert alle Noten als Datei: „In Dateien sichern“ → „Auf meinem iPad“. Mit „Sicherung einlesen“ holt man sie zurück.">'+(gesi?'Gesichert':'Sichern')+'</button><button class="btn" type="button" id="bCopy" data-tip="Kopiert Name, Wert und Note dieser Erhebung, damit du sie woanders einfügen kannst, z. B. in Excel, eine E-Mail oder eine Notiz. Es wird nichts hochgeladen. Zum Sichern gibt es den Knopf „Sichern“.">Noten zum Einfügen kopieren</button></div><button class="btn d" type="button" id="bDel">Löschen</button></div>';
   return h}
-function render(){
+// Keine Startseite: ohne gewählte Klasse öffnet sich die zuletzt benutzte
+function klasseWaehlen(){if(!P||LOCKV.includes(view)||view==='import')return;const ks=kurse(),ui=lsGet('ui')||{};if(!ks.length){if(view==='klasse')view='start';return}
+  if(view==='start'||(view==='erh'&&!cur)||(view==='klasse'&&!kursById(kursId))){view='klasse';kursId=(kursById(ui.kurs)||ks[0]).id}if(kursId&&kursId!==ui.kurs)lsSet('ui',{...ui,kurs:kursId})}
+function render(){klasseWaehlen();
   const foc=document.activeElement,fk=foc?.dataset?.k,ff=foc?.dataset?.f,fid=foc?.id;let pos=null;try{pos=foc?.selectionStart}catch(_){}
   const lockv=!P||LOCKV.includes(view),bd=document.body;bd.classList.toggle('lockview',lockv);bd.classList.toggle('mini',mini);bd.classList.remove('sbopen');$('#sbBtn').setAttribute('aria-expanded','false');
   $('#sb').innerHTML=lockv?'':rSide();
-  $('#main').innerHTML=view==='setup'?rSetup():view==='pin'?rPin():!P?rProfil():view==='import'?rImport():view==='erh'&&cur?rErh():view==='klasse'?rKlasse():rStart();
+  $('#main').innerHTML=view==='setup'?rSetup():view==='pin'?rPin():!P?rProfil():view==='import'?rImport():view==='erh'&&cur?rErh():view==='klasse'?rKlasse():rLeer();
   const back=fk?[...document.querySelectorAll('.v')].find(x=>x.dataset.k===fk&&x.dataset.f===ff):fid?document.getElementById(fid):null;
   document.querySelectorAll('[data-tip]').forEach(x=>x.setAttribute('aria-description',x.dataset.tip));
   if(msg&&!LOCKV.includes(view)&&P){toast(msg);msg=''}
@@ -608,7 +579,7 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t
   if(t.dataset.erh)return openErh(t.dataset.erh);
   if(t.dataset.delkurs){const k=kursById(t.dataset.delkurs);const n=erhOf(k.id).length;if(sure(t,n?'Mit '+n+' Erhebung'+(n===1?'':'en')+' löschen?':'Wirklich entfernen?')){P.kurse=P.kurse.filter(x=>x!==k);Object.values(P.erh).filter(e=>e.kursId===k.id).forEach(e=>delete P.erh[e.id]);saveP();msg='Klasse '+k.klasse+' entfernt.';render()}return}
   const id=t.id;
-  if(id==='bSb'){mini=!mini;lsSet('ui',{mini});return render()}
+  if(id==='bSb'){mini=!mini;lsSet('ui',{...(lsGet('ui')||{}),mini});return render()}
   if(id==='sbBtn'){document.body.classList.add('sbopen');t.setAttribute('aria-expanded','true');$('#sb').querySelector('.nv[aria-current]')?.focus()||$('#sb .nv')?.focus();return}
   if(id==='bSetup'){view='setup';return render()}
   if(id==='bAnlegen')return anlegen();
