@@ -381,7 +381,9 @@ const NV=t=>{const m=String(t||'').match(/^([1-6])([+-]?)$/);return m?+m[1]+(m[2
 function tendenz(a){if(a==null)return '';const r=Math.round(a*3)/3,n=Math.min(6,Math.max(1,Math.round(r))),d=r-n;return n+(d<-0.1?'+':d>0.1?'-':'')}
 function grenzfall(a){if(a==null||a<1||a>=6)return '';const f=a-Math.floor(a);return f>=0.4-1e-9&&f<=0.6+1e-9?Math.floor(a)+' oder '+(Math.floor(a)+1):''}
 function schuelerSchnitt(cols,key){let sum=0,n=0;cols.forEach(c=>{const v=NV(c.get(key));if(v!=null){sum+=v;n++}});return{n,avg:n?sum/n:null}}
-function hjOf(d){if(!d)return '';const y=+d.slice(0,4),m=+d.slice(5,7);return (m>=8?y:y-1)+'-'+(m>=8||m===1?1:2)}
+// Letzter Tag, dessen Noten zum 1. Halbjahr zählen, je Schuljahr: Notenschluss = letzter Schultag vor den Weihnachtsferien (Ferienregelung Sachsen-Anhalt), nicht der Zeugnistermin
+const HJ_ENDE={2026:'2026-12-18',2027:'2027-12-17',2028:'2028-12-20',2029:'2029-12-20'};
+function hjOf(d){if(!d)return '';const y=+d.slice(0,4),m=+d.slice(5,7),sj=m>=8?y:y-1;return sj+'-'+(d.slice(0,10)<=(HJ_ENDE[sj]||sj+'-12-20')?1:2)}
 const sjKurz=sj=>String(sj).slice(2)+'/'+String(+sj+1).slice(2);
 const hjName=h=>{const[sj,n]=h.split('-');return n==='0'?'Schuljahr '+sjKurz(sj):n+'. Halbjahr '+sjKurz(sj)};
 const inHj=(e,sel)=>sel.endsWith('-0')?hjOf(e.datum).startsWith(sel.slice(0,-1)):hjOf(e.datum)===sel;
